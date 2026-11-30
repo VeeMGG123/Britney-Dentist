@@ -14,6 +14,9 @@ import {
   ClipboardList,
   Stethoscope,
   AlertCircle,
+  Mail,
+  ShieldCheck,
+  Ban,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
@@ -126,7 +129,7 @@ export default function RejectedPage() {
             </h1>
 
             <p className="mt-3 text-sm text-slate-400">
-              View and review all cancelled appointment requests.
+              Manage and review all cancelled appointment requests.
             </p>
           </div>
 
@@ -146,59 +149,65 @@ export default function RejectedPage() {
         {/* Statistics */}
         <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
 
-          <div className="rounded-2xl border border-red-500/20 bg-[#172438] p-6">
+          <div className="group rounded-2xl border border-red-500/20 bg-[#172438] p-6 transition hover:border-red-500/40">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-slate-400">
-                Total Rejected
-              </p>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-500/10 text-red-400">
-                <XCircle size={21} />
+              <div>
+                <p className="text-sm font-medium text-slate-400">
+                  Total Rejected
+                </p>
+                <p className="mt-4 text-3xl font-extrabold">
+                  {appointments.length}
+                </p>
+              </div>
+
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-500/10 text-red-400 transition group-hover:bg-red-500/20">
+                <XCircle size={23} />
               </div>
             </div>
 
-            <p className="mt-4 text-3xl font-extrabold">
-              {appointments.length}
-            </p>
-
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-slate-500">
               Cancelled appointment requests
             </p>
           </div>
 
-          <div className="rounded-2xl border border-cyan-500/20 bg-[#172438] p-6">
+          <div className="group rounded-2xl border border-cyan-500/20 bg-[#172438] p-6 transition hover:border-cyan-500/40">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-slate-400">
-                Appointment Records
-              </p>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400">
-                <ClipboardList size={21} />
+              <div>
+                <p className="text-sm font-medium text-slate-400">
+                  Appointment Records
+                </p>
+                <p className="mt-4 text-3xl font-extrabold">
+                  {appointments.length}
+                </p>
+              </div>
+
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 transition group-hover:bg-cyan-500/20">
+                <ClipboardList size={23} />
               </div>
             </div>
 
-            <p className="mt-4 text-3xl font-extrabold">
-              {appointments.length}
-            </p>
-
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-slate-500">
               Records available in this section
             </p>
           </div>
 
-          <div className="rounded-2xl border border-blue-500/20 bg-[#172438] p-6 sm:col-span-2 xl:col-span-1">
+          <div className="group rounded-2xl border border-blue-500/20 bg-[#172438] p-6 transition hover:border-blue-500/40 sm:col-span-2 xl:col-span-1">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium text-slate-400">
-                Clinic Records
-              </p>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
-                <Stethoscope size={21} />
+              <div>
+                <p className="text-sm font-medium text-slate-400">
+                  Clinic Records
+                </p>
+                <p className="mt-4 text-xl font-bold text-cyan-400">
+                  Available
+                </p>
+              </div>
+
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400 transition group-hover:bg-blue-500/20">
+                <Stethoscope size={23} />
               </div>
             </div>
 
-            <p className="mt-4 text-xl font-bold text-cyan-400">
-              Available
-            </p>
-
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-slate-500">
               Historical appointment records
             </p>
           </div>
@@ -207,12 +216,20 @@ export default function RejectedPage() {
         {/* Main Card */}
         <div className="overflow-hidden rounded-2xl border border-slate-700/70 bg-[#121e30] shadow-xl shadow-black/10">
 
-          <div className="flex flex-col justify-between gap-3 border-b border-slate-700/70 px-6 py-5 sm:flex-row sm:items-center">
+          {/* Card Header */}
+          <div className="flex flex-col justify-between gap-4 border-b border-slate-700/70 px-6 py-5 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-lg font-bold">
-                Cancelled Bookings
-              </h2>
-              <p className="mt-1 text-xs text-slate-500">
+              <div className="flex items-center gap-2">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-500/10 text-red-400">
+                  <Ban size={18} />
+                </div>
+
+                <h2 className="text-lg font-bold">
+                  Cancelled Bookings
+                </h2>
+              </div>
+
+              <p className="mt-2 text-xs text-slate-500">
                 Patient information and cancelled appointment details.
               </p>
             </div>
@@ -225,33 +242,43 @@ export default function RejectedPage() {
 
           {/* Loading */}
           {loading ? (
-            <div className="flex min-h-[320px] flex-col items-center justify-center">
-              <RefreshCw size={30} className="animate-spin text-cyan-400" />
-              <p className="mt-4 text-sm text-slate-400">
+            <div className="flex min-h-[350px] flex-col items-center justify-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-500/20 bg-cyan-500/10">
+                <RefreshCw
+                  size={26}
+                  className="animate-spin text-cyan-400"
+                />
+              </div>
+
+              <p className="mt-5 text-sm font-medium text-slate-300">
                 Loading rejected appointments...
+              </p>
+
+              <p className="mt-2 text-xs text-slate-500">
+                Please wait while we fetch your records.
               </p>
             </div>
 
           ) : appointments.length === 0 ? (
 
             /* Empty State */
-            <div className="flex min-h-[350px] flex-col items-center justify-center px-6 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
-                <CalendarX size={30} />
+            <div className="flex min-h-[380px] flex-col items-center justify-center px-6 text-center">
+              <div className="flex h-20 w-20 items-center justify-center rounded-3xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
+                <CalendarX size={34} />
               </div>
 
-              <h3 className="mt-5 text-xl font-bold">
+              <h3 className="mt-6 text-xl font-bold">
                 No Rejected Appointments
               </h3>
 
               <p className="mt-2 max-w-sm text-sm leading-6 text-slate-400">
-                There are no cancelled appointment requests.
+                There are no cancelled appointment requests at the moment.
                 Rejected bookings will appear here.
               </p>
 
               <button
                 onClick={loadAppointments}
-                className="mt-6 flex items-center gap-2 rounded-xl border border-slate-700 bg-[#172438] px-5 py-3 text-sm font-semibold text-cyan-400 transition hover:border-cyan-500/40"
+                className="mt-6 flex items-center gap-2 rounded-xl border border-slate-700 bg-[#172438] px-5 py-3 text-sm font-semibold text-cyan-400 transition hover:border-cyan-500/40 hover:bg-[#1c3049]"
               >
                 <RefreshCw size={16} />
                 Check Again
@@ -303,6 +330,9 @@ export default function RejectedPage() {
                             <p className="font-semibold text-white">
                               {appointment.patient_name}
                             </p>
+                            <p className="mt-1 text-[11px] text-slate-500">
+                              Patient ID: #{appointment.id}
+                            </p>
                           </div>
                         </div>
                       </td>
@@ -316,8 +346,11 @@ export default function RejectedPage() {
                       </td>
 
                       {/* Email */}
-                      <td className="px-6 py-5 text-sm text-slate-300">
-                        {appointment.email}
+                      <td className="px-6 py-5">
+                        <div className="flex items-center gap-2 text-sm text-slate-300">
+                          <Mail size={14} className="text-slate-500" />
+                          {appointment.email}
+                        </div>
                       </td>
 
                       {/* Service */}
@@ -363,9 +396,20 @@ export default function RejectedPage() {
         </div>
 
         {/* Footer */}
-        <div className="mt-5 flex items-start gap-2 text-xs leading-5 text-slate-500">
-          <AlertCircle size={15} className="mt-0.5 shrink-0 text-cyan-500" />
-          This page displays appointments with cancelled status. Records remain stored in your database.
+        <div className="mt-6 flex items-start gap-3 rounded-xl border border-slate-700/50 bg-[#121e30] p-4 text-xs leading-5 text-slate-400">
+          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400">
+            <ShieldCheck size={15} />
+          </div>
+
+          <div>
+            <p className="font-semibold text-slate-300">
+              Database Information
+            </p>
+            <p className="mt-1">
+              This page displays appointments with cancelled status.
+              Records remain safely stored in your database and are not deleted.
+            </p>
+          </div>
         </div>
 
       </main>
