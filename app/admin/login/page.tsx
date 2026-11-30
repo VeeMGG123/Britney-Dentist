@@ -3,6 +3,21 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import {
+  Stethoscope,
+  ShieldCheck,
+  Mail,
+  LockKeyhole,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  RefreshCw,
+  CheckCircle2,
+  AlertCircle,
+  KeyRound,
+  Activity,
+} from "lucide-react";
+
 import { createClient } from "@/lib/supabase/client";
 
 export default function AdminLoginPage() {
@@ -13,6 +28,7 @@ export default function AdminLoginPage() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<"login" | "forgot">("login");
 
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
@@ -30,9 +46,13 @@ export default function AdminLoginPage() {
           password,
         });
 
-      if (loginError) throw new Error("Invalid email or password.");
+      if (loginError) {
+        throw new Error("Invalid email or password.");
+      }
 
-      if (!data.user) throw new Error("Login failed.");
+      if (!data.user) {
+        throw new Error("Login failed.");
+      }
 
       const { data: admin, error: adminError } = await supabase
         .from("admins")
@@ -97,146 +117,277 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f7f5f1] px-4 py-10">
-      <div className="w-full max-w-md rounded-3xl border border-gray-100 bg-white p-8 shadow-xl sm:p-10">
-        <div className="mb-8 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gray-400">
-            Dental Clinic
-          </p>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0b1220] px-4 py-10 text-white">
 
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-gray-900">
-            DR. BRITNEY
+      {/* Background Effects */}
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-cyan-500/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-blue-600/10 blur-[120px]" />
+
+      <div className="relative z-10 w-full max-w-[460px]">
+
+        {/* Brand */}
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 shadow-lg shadow-cyan-500/20">
+            <Stethoscope size={31} className="text-white" />
+          </div>
+
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+            DR. <span className="text-cyan-400">BRITNEY</span>
           </h1>
 
-          <p className="mt-2 text-sm text-gray-500">
-            {mode === "login"
-              ? "Admin Dashboard"
-              : "Reset your password"}
+          <p className="mt-2 text-xs font-semibold uppercase tracking-[0.25em] text-slate-500">
+            Dental Clinic
           </p>
         </div>
 
-        {mode === "login" ? (
-          <form onSubmit={handleLogin} className="space-y-5">
-            <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Email
-              </label>
+        {/* Login Card */}
+        <div className="overflow-hidden rounded-3xl border border-slate-700/70 bg-[#121e30]/95 shadow-2xl shadow-black/30 backdrop-blur-xl">
 
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900 outline-none transition focus:border-black focus:bg-white"
-                placeholder="admin@example.com"
-              />
-            </div>
-
-            <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Password
-              </label>
-
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="current-password"
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900 outline-none transition focus:border-black focus:bg-white"
-                placeholder="Enter your password"
-              />
-            </div>
-
-            <div className="text-right">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode("forgot");
-                  setError("");
-                  setSuccess("");
-                }}
-                className="text-sm font-medium text-gray-600 underline underline-offset-4 transition hover:text-black"
-              >
-                Forgot Password?
-              </button>
-            </div>
-
-            {error && (
-              <div className="rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-600">
-                {error}
+          {/* Card Header */}
+          <div className="border-b border-slate-700/60 bg-[#17253a]/70 px-7 py-7 sm:px-9">
+            <div className="mb-4 flex items-center gap-2">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400">
+                {mode === "login" ? (
+                  <ShieldCheck size={19} />
+                ) : (
+                  <KeyRound size={19} />
+                )}
               </div>
-            )}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl bg-black px-4 py-3.5 font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loading ? "Signing in..." : "Sign In"}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleForgotPassword} className="space-y-5">
-            <p className="text-sm leading-6 text-gray-500">
-              Enter your admin email address. We will send you a link to
-              create a new password.
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-cyan-400">
+                {mode === "login" ? "Secure Access" : "Account Recovery"}
+              </span>
+            </div>
+
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              {mode === "login" ? "Welcome Back" : "Reset Password"}
+            </h2>
+
+            <p className="mt-2 text-sm leading-6 text-slate-400">
+              {mode === "login"
+                ? "Sign in to access your clinic administration dashboard."
+                : "Enter your admin email to receive a password reset link."}
             </p>
+          </div>
 
-            <div>
-              <label className="mb-2 block text-sm font-medium text-gray-700">
-                Admin Email
-              </label>
+          {/* Forms */}
+          <div className="px-7 py-8 sm:px-9">
 
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-                className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-900 outline-none transition focus:border-black focus:bg-white"
-                placeholder="admin@example.com"
-              />
+            {mode === "login" ? (
+              <form onSubmit={handleLogin} className="space-y-5">
+
+                {/* Email */}
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-300">
+                    Email Address
+                  </label>
+
+                  <div className="relative">
+                    <Mail
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                    />
+
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      autoComplete="email"
+                      placeholder="admin@example.com"
+                      className="w-full rounded-xl border border-slate-700 bg-[#0b1627] py-3.5 pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10"
+                    />
+                  </div>
+                </div>
+
+                {/* Password */}
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <label className="text-sm font-semibold text-slate-300">
+                      Password
+                    </label>
+                  </div>
+
+                  <div className="relative">
+                    <LockKeyhole
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                    />
+
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      autoComplete="current-password"
+                      placeholder="Enter your password"
+                      className="w-full rounded-xl border border-slate-700 bg-[#0b1627] py-3.5 pl-12 pr-12 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 transition hover:text-cyan-400"
+                    >
+                      {showPassword ? (
+                        <EyeOff size={18} />
+                      ) : (
+                        <Eye size={18} />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Forgot Password */}
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("forgot");
+                      setError("");
+                      setSuccess("");
+                    }}
+                    className="text-sm font-medium text-cyan-400 transition hover:text-cyan-300"
+                  >
+                    Forgot Password?
+                  </button>
+                </div>
+
+                {/* Error */}
+                {error && (
+                  <div className="flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm leading-6 text-red-400">
+                    <AlertCircle size={18} className="mt-0.5 shrink-0" />
+                    {error}
+                  </div>
+                )}
+
+                {/* Submit */}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="group flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-5 py-4 font-bold text-[#07111e] shadow-lg shadow-cyan-500/10 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {loading ? (
+                    <>
+                      <RefreshCw size={18} className="animate-spin" />
+                      Signing in...
+                    </>
+                  ) : (
+                    <>
+                      Sign In to Dashboard
+                      <ArrowRight
+                        size={18}
+                        className="transition-transform group-hover:translate-x-1"
+                      />
+                    </>
+                  )}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleForgotPassword} className="space-y-5">
+
+                <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4">
+                  <div className="flex gap-3">
+                    <Mail size={20} className="mt-0.5 shrink-0 text-cyan-400" />
+                    <p className="text-sm leading-6 text-slate-400">
+                      Enter your admin email address. We will send you a
+                      secure link to create a new password.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Email */}
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-300">
+                    Admin Email
+                  </label>
+
+                  <div className="relative">
+                    <Mail
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"
+                    />
+
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      required
+                      autoComplete="email"
+                      placeholder="admin@example.com"
+                      className="w-full rounded-xl border border-slate-700 bg-[#0b1627] py-3.5 pl-12 pr-4 text-sm text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10"
+                    />
+                  </div>
+                </div>
+
+                {/* Error */}
+                {error && (
+                  <div className="flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm leading-6 text-red-400">
+                    <AlertCircle size={18} className="mt-0.5 shrink-0" />
+                    {error}
+                  </div>
+                )}
+
+                {/* Success */}
+                {success && (
+                  <div className="flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-4 text-sm leading-6 text-emerald-400">
+                    <CheckCircle2 size={19} className="mt-0.5 shrink-0" />
+                    {success}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-5 py-4 font-bold text-[#07111e] shadow-lg shadow-cyan-500/10 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {loading ? (
+                    <>
+                      <RefreshCw size={18} className="animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Mail size={18} />
+                      Send Reset Link
+                    </>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMode("login");
+                    setError("");
+                    setSuccess("");
+                  }}
+                  className="w-full rounded-xl border border-slate-700 py-3 text-sm font-semibold text-slate-400 transition hover:border-cyan-500/40 hover:text-cyan-400"
+                >
+                  Back to Sign In
+                </button>
+              </form>
+            )}
+          </div>
+
+          {/* Card Footer */}
+          <div className="border-t border-slate-700/60 bg-[#101a2a] px-7 py-5 sm:px-9">
+            <div className="flex items-center justify-center gap-2 text-xs text-slate-500">
+              <ShieldCheck size={15} className="text-emerald-400" />
+              Secure Administrator Access
             </div>
+          </div>
+        </div>
 
-            {error && (
-              <div className="rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-600">
-                {error}
-              </div>
-            )}
+        {/* Footer */}
+        <div className="mt-7 flex flex-col items-center gap-3 text-center">
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-600">
+            <Activity size={13} className="text-cyan-500" />
+            DR. BRITNEY DENTAL CLINIC
+          </div>
 
-            {success && (
-              <div className="rounded-xl border border-green-100 bg-green-50 p-3 text-sm leading-6 text-green-700">
-                {success}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-xl bg-black px-4 py-3.5 font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loading ? "Sending..." : "Send Reset Link"}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setMode("login");
-                setError("");
-                setSuccess("");
-              }}
-              className="w-full py-2 text-sm font-medium text-gray-500 transition hover:text-black"
-            >
-              Back to Sign In
-            </button>
-          </form>
-        )}
-
-        <div className="mt-8 border-t border-gray-100 pt-6 text-center">
-          <p className="text-xs tracking-wide text-gray-400">
-            © 2026 DR. BRITNEY DENTAL CLINIC
+          <p className="text-xs text-slate-600">
+            © 2026 All rights reserved.
           </p>
         </div>
       </div>
