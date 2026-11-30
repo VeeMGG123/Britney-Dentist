@@ -1,7 +1,23 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  Clock3,
+  RefreshCw,
+  CalendarDays,
+  CheckCircle2,
+  XCircle,
+  Save,
+  Stethoscope,
+  AlertCircle,
+  ShieldCheck,
+  Timer,
+  Sunrise,
+  Sunset,
+} from "lucide-react";
+
 import { createClient } from "@/lib/supabase/client";
 import AdminSidebar from "@/app/admin/components/adminsidebar";
 
@@ -22,6 +38,8 @@ export default function WorkingHoursPage() {
   const [workingHours, setWorkingHours] = useState<WorkingHour[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<number | null>(null);
+  const [message, setMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     checkAdmin();
@@ -53,6 +71,8 @@ export default function WorkingHoursPage() {
 
   async function loadWorkingHours() {
     setLoading(true);
+    setErrorMessage("");
+    setMessage("");
 
     const { data, error } = await supabase
       .from("working_hours")
@@ -69,7 +89,7 @@ export default function WorkingHoursPage() {
 
     if (error) {
       console.error("Error loading working hours:", error);
-      alert("Failed to load working hours.");
+      setErrorMessage("Failed to load working hours.");
       setWorkingHours([]);
     } else {
       setWorkingHours((data || []) as WorkingHour[]);
@@ -93,9 +113,36 @@ export default function WorkingHoursPage() {
           : day
       )
     );
+
+    setMessage("");
+    setErrorMessage("");
   }
 
   async function saveDay(day: WorkingHour) {
+    setMessage("");
+    setErrorMessage("");
+
+    if (day.is_open) {
+      if (!day.start_time || !day.end_time) {
+        setErrorMessage(
+          `Please set opening and closing times for ${day.day_name}.`
+        );
+        return;
+      }
+
+      if (day.start_time >= day.end_time) {
+        setErrorMessage(
+          `Closing time must be later than opening time for ${day.day_name}.`
+        );
+        return;
+      }
+
+      if (day.slot_duration <= 0) {
+        setErrorMessage("Slot duration must be greater than zero.");
+        return;
+      }
+    }
+
     setSaving(day.id);
 
     const { error } = await supabase
@@ -110,36 +157,38 @@ export default function WorkingHoursPage() {
 
     if (error) {
       console.error("Error saving working hours:", error);
-      alert("Failed to save working hours.");
+      setErrorMessage(
+        `Failed to save ${day.day_name}. Please try again.`
+      );
     } else {
-      alert(`${day.day_name} saved successfully.`);
+      setMessage(`${day.day_name} working hours saved successfully.`);
     }
 
     setSaving(null);
   }
 
-  return (
-    <div className="min-h-screen bg-[#f7f8fa] text-gray-900">
+  const openDays = workingHours.filter((day) => day.is_open).length;
+  const closedDays = workingHours.length - openDays;
 
-      {/* Shared Admin Sidebar */}
+  return (
+    <div className="min-h-screen bg-[#0b1220] text-white">
       <AdminSidebar />
 
-      {/* Main Content */}
-      <main className="ml-64 p-10">
+      <main className="ml-64 min-h-screen p-6 sm:p-8 lg:p-10">
 
         {/* Header */}
-        <div className="mb-8 flex items-center justify-between">
-
+        <div className="mb-8 flex flex-col justify-between gap-5 border-b border-slate-700/70 pb-8 xl:flex-row xl:items-center">
           <div>
-            <p className="mb-2 text-sm font-medium text-gray-500">
-              CLINIC SETTINGS
-            </p>
+            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
+              <Clock3 size={16} />
+              Clinic Settings
+            </div>
 
-            <h2 className="text-3xl font-bold tracking-tight">
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
               Working Hours
-            </h2>
+            </h1>
 
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
               Manage clinic working days, opening hours and appointment
               slot duration.
             </p>
@@ -148,190 +197,366 @@ export default function WorkingHoursPage() {
           <button
             onClick={loadWorkingHours}
             disabled={loading}
-            className="rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex items-center justify-center gap-2 self-start rounded-xl border border-slate-700 bg-[#172438] px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-cyan-500/50 hover:bg-[#1c3049] disabled:cursor-not-allowed disabled:opacity-50 xl:self-auto"
           >
+            <RefreshCw
+              size={17}
+              className={loading ? "animate-spin" : ""}
+            />
             {loading ? "Refreshing..." : "Refresh"}
           </button>
-
         </div>
 
-        {/* Loading */}
-        {loading ? (
+        {/* Statistics */}
+        <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
 
-          <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
+          <div className="group rounded-2xl border border-cyan-500/20 bg-[#172438] p-6 transition hover:border-cyan-500/40">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-slate-400">
+                Total Days
+              </p>
 
-            <p className="text-sm text-gray-500">
-              Loading working hours...
-            </p>
-
-          </div>
-
-        ) : workingHours.length === 0 ? (
-
-          /* Empty */
-          <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
-
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-2xl">
-              🕒
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400">
+                <CalendarDays size={21} />
+              </div>
             </div>
 
-            <h3 className="mt-4 text-xl font-semibold">
-              No working hours found
-            </h3>
-
-            <p className="mt-2 text-sm text-gray-500">
-              Working hours have not been configured yet.
+            <p className="mt-4 text-3xl font-extrabold">
+              {workingHours.length}
             </p>
 
+            <p className="mt-2 text-xs text-slate-500">
+              Configured clinic days
+            </p>
           </div>
 
-        ) : (
+          <div className="group rounded-2xl border border-emerald-500/20 bg-[#172438] p-6 transition hover:border-emerald-500/40">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-slate-400">
+                Open Days
+              </p>
 
-          /* Working Hours */
-          <div className="space-y-4">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400">
+                <CheckCircle2 size={21} />
+              </div>
+            </div>
 
-            {workingHours.map((day) => (
+            <p className="mt-4 text-3xl font-extrabold">
+              {openDays}
+            </p>
 
-              <div
-                key={day.id}
-                className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:shadow-md"
-              >
+            <p className="mt-2 text-xs text-slate-500">
+              Days accepting appointments
+            </p>
+          </div>
 
-                <div className="grid items-end gap-5 md:grid-cols-[160px_120px_1fr_1fr_170px_120px]">
+          <div className="group rounded-2xl border border-red-500/20 bg-[#172438] p-6 transition hover:border-red-500/40">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-slate-400">
+                Closed Days
+              </p>
 
-                  {/* Day */}
-                  <div className="self-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-red-500/10 text-red-400">
+                <XCircle size={21} />
+              </div>
+            </div>
 
-                    <p className="text-xs font-medium uppercase tracking-wide text-gray-400">
-                      Day
-                    </p>
+            <p className="mt-4 text-3xl font-extrabold">
+              {closedDays}
+            </p>
 
-                    <h3 className="mt-1 text-lg font-semibold text-gray-900">
-                      {day.day_name}
-                    </h3>
+            <p className="mt-2 text-xs text-slate-500">
+              Days unavailable for booking
+            </p>
+          </div>
+        </div>
 
-                  </div>
+        {/* Messages */}
+        {errorMessage && (
+          <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 px-5 py-4 text-sm text-red-400">
+            <AlertCircle size={19} className="mt-0.5 shrink-0" />
+            <p>{errorMessage}</p>
+          </div>
+        )}
 
-                  {/* Open / Closed */}
-                  <label className="flex cursor-pointer items-center gap-3 self-center">
+        {message && (
+          <div className="mb-6 flex items-start gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-5 py-4 text-sm text-emerald-400">
+            <CheckCircle2 size={19} className="mt-0.5 shrink-0" />
+            <p>{message}</p>
+          </div>
+        )}
 
-                    <input
-                      type="checkbox"
-                      checked={day.is_open}
-                      onChange={(e) =>
-                        updateLocal(
-                          day.id,
-                          "is_open",
-                          e.target.checked
-                        )
-                      }
-                      className="h-4 w-4 rounded border-gray-300"
-                    />
+        {/* Working Hours */}
+        <div className="overflow-hidden rounded-2xl border border-slate-700/70 bg-[#121e30] shadow-xl shadow-black/10">
 
-                    <span
-                      className={`text-sm font-medium ${
-                        day.is_open
-                          ? "text-green-600"
-                          : "text-gray-500"
-                      }`}
-                    >
-                      {day.is_open ? "Open" : "Closed"}
-                    </span>
-
-                  </label>
-
-                  {/* Start */}
-                  <div>
-
-                    <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-gray-400">
-                      Start
-                    </label>
-
-                    <input
-                      type="time"
-                      value={day.start_time?.slice(0, 5) || ""}
-                      disabled={!day.is_open}
-                      onChange={(e) =>
-                        updateLocal(
-                          day.id,
-                          "start_time",
-                          e.target.value
-                        )
-                      }
-                      className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-gray-400 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
-                    />
-
-                  </div>
-
-                  {/* End */}
-                  <div>
-
-                    <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-gray-400">
-                      End
-                    </label>
-
-                    <input
-                      type="time"
-                      value={day.end_time?.slice(0, 5) || ""}
-                      disabled={!day.is_open}
-                      onChange={(e) =>
-                        updateLocal(
-                          day.id,
-                          "end_time",
-                          e.target.value
-                        )
-                      }
-                      className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-gray-400 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
-                    />
-
-                  </div>
-
-                  {/* Slot Duration */}
-                  <div>
-
-                    <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-gray-400">
-                      Slot Duration
-                    </label>
-
-                    <select
-                      value={day.slot_duration}
-                      disabled={!day.is_open}
-                      onChange={(e) =>
-                        updateLocal(
-                          day.id,
-                          "slot_duration",
-                          Number(e.target.value)
-                        )
-                      }
-                      className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-gray-400 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
-                    >
-                      <option value={15}>15 min</option>
-                      <option value={20}>20 min</option>
-                      <option value={30}>30 min</option>
-                      <option value={45}>45 min</option>
-                      <option value={60}>60 min</option>
-                    </select>
-
-                  </div>
-
-                  {/* Save */}
-                  <button
-                    onClick={() => saveDay(day)}
-                    disabled={saving === day.id}
-                    className="rounded-xl bg-black px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {saving === day.id ? "Saving..." : "Save"}
-                  </button>
-
+          <div className="flex flex-col justify-between gap-3 border-b border-slate-700/70 px-6 py-5 sm:flex-row sm:items-center">
+            <div>
+              <div className="flex items-center gap-2">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400">
+                  <Clock3 size={18} />
                 </div>
 
+                <h2 className="text-lg font-bold">
+                  Weekly Schedule
+                </h2>
               </div>
 
-            ))}
+              <p className="mt-2 text-xs text-slate-500">
+                Configure each day separately and save your changes.
+              </p>
+            </div>
 
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1.5 text-xs font-semibold text-cyan-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+              {workingHours.length} Days Configured
+            </span>
           </div>
 
-        )}
+          {/* Loading */}
+          {loading ? (
+            <div className="flex min-h-[350px] flex-col items-center justify-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-500/20 bg-cyan-500/10">
+                <RefreshCw
+                  size={27}
+                  className="animate-spin text-cyan-400"
+                />
+              </div>
+
+              <p className="mt-5 text-sm font-semibold text-slate-300">
+                Loading working hours...
+              </p>
+
+              <p className="mt-2 text-xs text-slate-500">
+                Please wait while we fetch your schedule.
+              </p>
+            </div>
+
+          ) : workingHours.length === 0 ? (
+
+            /* Empty State */
+            <div className="flex min-h-[350px] flex-col items-center justify-center px-6 text-center">
+              <div className="flex h-20 w-20 items-center justify-center rounded-3xl border border-cyan-500/20 bg-cyan-500/10 text-cyan-400">
+                <Clock3 size={34} />
+              </div>
+
+              <h3 className="mt-6 text-xl font-bold">
+                No Working Hours Found
+              </h3>
+
+              <p className="mt-2 max-w-sm text-sm leading-6 text-slate-400">
+                Working hours have not been configured yet.
+                Please check your database records.
+              </p>
+
+              <button
+                onClick={loadWorkingHours}
+                className="mt-6 flex items-center gap-2 rounded-xl border border-slate-700 bg-[#172438] px-5 py-3 text-sm font-semibold text-cyan-400 transition hover:border-cyan-500/40"
+              >
+                <RefreshCw size={16} />
+                Check Again
+              </button>
+            </div>
+
+          ) : (
+
+            /* Schedule List */
+            <div className="divide-y divide-slate-700/50">
+              {workingHours.map((day) => (
+                <div
+                  key={day.id}
+                  className="p-6 transition hover:bg-[#172438]/30 sm:p-7"
+                >
+                  <div className="flex flex-col gap-6">
+
+                    {/* Day Header */}
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400">
+                          <CalendarDays size={21} />
+                        </div>
+
+                        <div>
+                          <h3 className="text-lg font-bold text-white">
+                            {day.day_name}
+                          </h3>
+
+                          <p className="mt-1 text-xs text-slate-500">
+                            Weekly schedule
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Open / Closed */}
+                      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-700 bg-[#0b1220] px-4 py-3">
+                        <input
+                          type="checkbox"
+                          checked={day.is_open}
+                          onChange={(e) =>
+                            updateLocal(
+                              day.id,
+                              "is_open",
+                              e.target.checked
+                            )
+                          }
+                          className="h-4 w-4 cursor-pointer accent-cyan-500"
+                        />
+
+                        <span
+                          className={`text-sm font-semibold ${
+                            day.is_open
+                              ? "text-emerald-400"
+                              : "text-slate-400"
+                          }`}
+                        >
+                          {day.is_open ? "Open" : "Closed"}
+                        </span>
+
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            day.is_open
+                              ? "bg-emerald-400"
+                              : "bg-slate-500"
+                          }`}
+                        />
+                      </label>
+                    </div>
+
+                    {/* Day Settings */}
+                    <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 ${
+                      !day.is_open ? "opacity-50" : ""
+                    }`}>
+
+                      {/* Start */}
+                      <div>
+                        <label className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                          <Sunrise size={14} className="text-cyan-400" />
+                          Opening Time
+                        </label>
+
+                        <input
+                          type="time"
+                          value={day.start_time?.slice(0, 5) || ""}
+                          disabled={!day.is_open}
+                          onChange={(e) =>
+                            updateLocal(
+                              day.id,
+                              "start_time",
+                              e.target.value
+                            )
+                          }
+                          className="w-full rounded-xl border border-slate-700 bg-[#0b1220] px-4 py-3 text-sm text-white outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 disabled:cursor-not-allowed disabled:text-slate-500"
+                        />
+                      </div>
+
+                      {/* End */}
+                      <div>
+                        <label className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                          <Sunset size={14} className="text-cyan-400" />
+                          Closing Time
+                        </label>
+
+                        <input
+                          type="time"
+                          value={day.end_time?.slice(0, 5) || ""}
+                          disabled={!day.is_open}
+                          onChange={(e) =>
+                            updateLocal(
+                              day.id,
+                              "end_time",
+                              e.target.value
+                            )
+                          }
+                          className="w-full rounded-xl border border-slate-700 bg-[#0b1220] px-4 py-3 text-sm text-white outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 disabled:cursor-not-allowed disabled:text-slate-500"
+                        />
+                      </div>
+
+                      {/* Duration */}
+                      <div>
+                        <label className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                          <Timer size={14} className="text-cyan-400" />
+                          Slot Duration
+                        </label>
+
+                        <select
+                          value={day.slot_duration}
+                          disabled={!day.is_open}
+                          onChange={(e) =>
+                            updateLocal(
+                              day.id,
+                              "slot_duration",
+                              Number(e.target.value)
+                            )
+                          }
+                          className="w-full rounded-xl border border-slate-700 bg-[#0b1220] px-4 py-3 text-sm text-white outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/10 disabled:cursor-not-allowed disabled:text-slate-500"
+                        >
+                          <option value={15}>15 minutes</option>
+                          <option value={20}>20 minutes</option>
+                          <option value={30}>30 minutes</option>
+                          <option value={45}>45 minutes</option>
+                          <option value={60}>60 minutes</option>
+                        </select>
+                      </div>
+
+                      {/* Save */}
+                      <div className="flex items-end">
+                        <button
+                          onClick={() => saveDay(day)}
+                          disabled={saving === day.id}
+                          className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-500 px-4 py-3 text-sm font-bold text-[#07111f] transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {saving === day.id ? (
+                            <>
+                              <RefreshCw
+                                size={16}
+                                className="animate-spin"
+                              />
+                              Saving...
+                            </>
+                          ) : (
+                            <>
+                              <Save size={16} />
+                              Save Changes
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Closed Day Notice */}
+                    {!day.is_open && (
+                      <div className="flex items-center gap-2 rounded-xl border border-red-500/10 bg-red-500/5 px-4 py-3 text-xs text-slate-400">
+                        <XCircle
+                          size={15}
+                          className="shrink-0 text-red-400"
+                        />
+                        This clinic is closed on {day.day_name}.
+                        No appointments should be available for this day.
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="mt-6 flex items-start gap-3 rounded-xl border border-slate-700/50 bg-[#121e30] p-4 text-xs leading-5 text-slate-400">
+          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-500/10 text-cyan-400">
+            <ShieldCheck size={15} />
+          </div>
+
+          <div>
+            <p className="font-semibold text-slate-300">
+              Schedule Information
+            </p>
+
+            <p className="mt-1">
+              Changes are saved separately for each day.
+              Updated working hours are used by the appointment booking system.
+            </p>
+          </div>
+        </div>
 
       </main>
     </div>
