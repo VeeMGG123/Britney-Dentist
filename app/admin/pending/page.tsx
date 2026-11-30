@@ -1,7 +1,23 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  CalendarClock,
+  RefreshCw,
+  UserRound,
+  Phone,
+  Mail,
+  Clock3,
+  CheckCircle2,
+  XCircle,
+  CalendarDays,
+  ClipboardList,
+  AlertCircle,
+  Stethoscope,
+} from "lucide-react";
+
 import { createClient } from "@/lib/supabase/client";
 import AdminSidebar from "@/app/admin/components/adminsidebar";
 
@@ -14,11 +30,7 @@ type Appointment = {
   appointment_time: string;
   status: string;
   service_id: number | null;
-  services:
-    | {
-        name: string;
-      }[]
-    | null;
+  services: { name: string }[] | null;
 };
 
 export default function PendingAppointmentsPage() {
@@ -97,9 +109,7 @@ export default function PendingAppointmentsPage() {
 
     const { error } = await supabase
       .from("appointments")
-      .update({
-        status: newStatus,
-      })
+      .update({ status: newStatus })
       .eq("id", appointment.id);
 
     if (error) {
@@ -134,207 +144,305 @@ export default function PendingAppointmentsPage() {
     setUpdating(null);
   }
 
-  return (
-    <div className="min-h-screen bg-[#f7f8fa] text-gray-900">
+  function formatDate(date: string) {
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
 
-      {/* Shared Admin Sidebar */}
+  return (
+    <div className="min-h-screen bg-[#0b1220] text-white">
       <AdminSidebar />
 
-      <main className="ml-64 p-10">
+      <main className="ml-64 min-h-screen p-6 sm:p-8 lg:p-10">
 
         {/* Header */}
-        <div className="mb-8 flex items-center justify-between">
-
+        <div className="mb-8 flex flex-col justify-between gap-5 border-b border-slate-700/70 pb-8 xl:flex-row xl:items-center">
           <div>
-            <h2 className="text-3xl font-bold">
-              Pending Appointments
-            </h2>
+            <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-cyan-400">
+              <CalendarClock size={16} />
+              Appointment Management
+            </div>
 
-            <p className="mt-2 text-gray-500">
-              Review and manage new appointment requests.
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+              Pending Appointments
+            </h1>
+
+            <p className="mt-3 text-sm text-slate-400">
+              Review new booking requests and manage your clinic schedule.
             </p>
           </div>
 
           <button
             onClick={loadAppointments}
             disabled={loading}
-            className="rounded-lg border bg-white px-5 py-3 transition hover:bg-gray-50 disabled:opacity-50"
+            className="flex items-center justify-center gap-2 self-start rounded-xl border border-slate-700 bg-[#172438] px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-cyan-500/50 hover:bg-[#1c3049] disabled:cursor-not-allowed disabled:opacity-50 xl:self-auto"
           >
+            <RefreshCw
+              size={17}
+              className={loading ? "animate-spin" : ""}
+            />
             {loading ? "Refreshing..." : "Refresh"}
           </button>
-
         </div>
 
-        {/* Loading */}
-        {loading ? (
-          <div className="rounded-xl border bg-white p-10 text-center shadow-sm">
-            <p className="text-gray-500">
-              Loading appointments...
-            </p>
-          </div>
-
-        ) : appointments.length === 0 ? (
-
-          /* Empty State */
-          <div className="rounded-xl border bg-white p-10 text-center shadow-sm">
-
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-2xl">
-              ✓
+        {/* Statistics */}
+        <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="rounded-2xl border border-amber-500/20 bg-[#172438] p-6">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-slate-400">
+                Pending Requests
+              </p>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400">
+                <Clock3 size={21} />
+              </div>
             </div>
 
-            <h3 className="mt-5 text-xl font-semibold">
-              No pending appointments
-            </h3>
-
-            <p className="mt-2 text-gray-500">
-              New booking requests will appear here.
+            <p className="mt-4 text-3xl font-extrabold">
+              {appointments.length}
             </p>
 
+            <p className="mt-2 text-xs text-slate-500">
+              Waiting for your confirmation
+            </p>
           </div>
 
-        ) : (
+          <div className="rounded-2xl border border-cyan-500/20 bg-[#172438] p-6">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-slate-400">
+                Appointment Queue
+              </p>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400">
+                <ClipboardList size={21} />
+              </div>
+            </div>
 
-          /* Appointments Table */
-          <div className="overflow-hidden rounded-xl border bg-white shadow-sm">
+            <p className="mt-4 text-3xl font-extrabold">
+              {appointments.length}
+            </p>
 
+            <p className="mt-2 text-xs text-slate-500">
+              Requests requiring attention
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-blue-500/20 bg-[#172438] p-6 sm:col-span-2 xl:col-span-1">
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium text-slate-400">
+                Clinic Status
+              </p>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400">
+                <Stethoscope size={21} />
+              </div>
+            </div>
+
+            <p className="mt-4 text-xl font-bold text-emerald-400">
+              Active
+            </p>
+
+            <p className="mt-2 text-xs text-slate-500">
+              Appointment management is available
+            </p>
+          </div>
+        </div>
+
+        {/* Appointments Section */}
+        <div className="overflow-hidden rounded-2xl border border-slate-700/70 bg-[#121e30] shadow-xl shadow-black/10">
+
+          <div className="flex flex-col justify-between gap-3 border-b border-slate-700/70 px-6 py-5 sm:flex-row sm:items-center">
+            <div>
+              <h2 className="text-lg font-bold">
+                Booking Requests
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Review patient information and appointment details.
+              </p>
+            </div>
+
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              {appointments.length} Pending
+            </span>
+          </div>
+
+          {/* Loading */}
+          {loading ? (
+            <div className="flex min-h-[320px] flex-col items-center justify-center">
+              <RefreshCw size={30} className="animate-spin text-cyan-400" />
+              <p className="mt-4 text-sm text-slate-400">
+                Loading appointments...
+              </p>
+            </div>
+
+          ) : appointments.length === 0 ? (
+
+            /* Empty State */
+            <div className="flex min-h-[350px] flex-col items-center justify-center px-6 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
+                <CheckCircle2 size={30} />
+              </div>
+
+              <h3 className="mt-5 text-xl font-bold">
+                All Caught Up!
+              </h3>
+
+              <p className="mt-2 max-w-sm text-sm leading-6 text-slate-400">
+                There are no pending appointment requests right now.
+                New bookings will appear here.
+              </p>
+
+              <button
+                onClick={loadAppointments}
+                className="mt-6 flex items-center gap-2 rounded-xl border border-slate-700 bg-[#172438] px-5 py-3 text-sm font-semibold text-cyan-400 transition hover:border-cyan-500/40"
+              >
+                <RefreshCw size={16} />
+                Check Again
+              </button>
+            </div>
+
+          ) : (
+
+            /* Appointments Table */
             <div className="overflow-x-auto">
+              <table className="w-full min-w-[1050px]">
 
-              <table className="w-full">
-
-                <thead className="border-b bg-gray-50">
-
-                  <tr>
-
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">
-                      Patient
-                    </th>
-
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">
-                      Phone
-                    </th>
-
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">
-                      Service
-                    </th>
-
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">
-                      Date
-                    </th>
-
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">
-                      Time
-                    </th>
-
-                    <th className="px-6 py-4 text-left text-sm font-semibold text-gray-700">
-                      Actions
-                    </th>
-
+                <thead>
+                  <tr className="border-b border-slate-700/70 bg-[#172438]/70">
+                    {[
+                      "Patient",
+                      "Phone",
+                      "Service",
+                      "Date",
+                      "Time",
+                      "Status",
+                      "Actions",
+                    ].map((heading) => (
+                      <th
+                        key={heading}
+                        className="px-6 py-5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-400"
+                      >
+                        {heading}
+                      </th>
+                    ))}
                   </tr>
-
                 </thead>
 
                 <tbody>
-
                   {appointments.map((appointment) => (
-
                     <tr
                       key={appointment.id}
-                      className="border-b last:border-0 hover:bg-gray-50"
+                      className="border-b border-slate-700/40 transition last:border-0 hover:bg-[#19283d]/60"
                     >
-
                       {/* Patient */}
                       <td className="px-6 py-5">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400">
+                            <UserRound size={19} />
+                          </div>
 
-                        <div className="font-semibold text-gray-900">
-                          {appointment.patient_name}
+                          <div>
+                            <p className="font-semibold text-white">
+                              {appointment.patient_name}
+                            </p>
+                            <p className="mt-1 text-xs text-slate-500">
+                              {appointment.email}
+                            </p>
+                          </div>
                         </div>
-
-                        <div className="mt-1 text-sm text-gray-500">
-                          {appointment.email}
-                        </div>
-
                       </td>
 
                       {/* Phone */}
-                      <td className="px-6 py-5 text-sm">
-                        {appointment.phone}
+                      <td className="px-6 py-5">
+                        <div className="flex items-center gap-2 text-sm text-slate-300">
+                          <Phone size={14} className="text-slate-500" />
+                          {appointment.phone}
+                        </div>
                       </td>
 
                       {/* Service */}
-                      <td className="px-6 py-5 text-sm">
-                        {appointment.services?.[0]?.name ||
-                          "Dental Appointment"}
+                      <td className="px-6 py-5">
+                        <div className="flex items-center gap-2 text-sm text-slate-300">
+                          <Stethoscope size={15} className="text-cyan-400" />
+                          {appointment.services?.[0]?.name ||
+                            "Dental Appointment"}
+                        </div>
                       </td>
 
                       {/* Date */}
-                      <td className="px-6 py-5 text-sm">
-                        {appointment.appointment_date}
+                      <td className="px-6 py-5">
+                        <div className="flex items-center gap-2 text-sm text-slate-300">
+                          <CalendarDays size={15} className="text-slate-500" />
+                          {formatDate(appointment.appointment_date)}
+                        </div>
                       </td>
 
                       {/* Time */}
-                      <td className="px-6 py-5 text-sm">
-                        {appointment.appointment_time}
+                      <td className="px-6 py-5">
+                        <div className="flex items-center gap-2 text-sm font-medium text-slate-300">
+                          <Clock3 size={15} className="text-slate-500" />
+                          {appointment.appointment_time}
+                        </div>
+                      </td>
+
+                      {/* Status */}
+                      <td className="px-6 py-5">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-400">
+                          <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+                          Pending
+                        </span>
                       </td>
 
                       {/* Actions */}
                       <td className="px-6 py-5">
+                        <div className="flex items-center gap-2">
 
-                        <div className="flex gap-2">
-
-                          {/* Approve */}
                           <button
-                            disabled={
-                              updating === appointment.id
-                            }
+                            disabled={updating === appointment.id}
                             onClick={() =>
-                              updateStatus(
-                                appointment,
-                                "confirmed"
-                              )
+                              updateStatus(appointment, "confirmed")
                             }
-                            className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-400 transition hover:bg-emerald-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                           >
-                            {updating === appointment.id
-                              ? "..."
-                              : "Approve"}
+                            {updating === appointment.id ? (
+                              <RefreshCw size={14} className="animate-spin" />
+                            ) : (
+                              <CheckCircle2 size={14} />
+                            )}
+                            Approve
                           </button>
 
-                          {/* Reject */}
                           <button
-                            disabled={
-                              updating === appointment.id
-                            }
+                            disabled={updating === appointment.id}
                             onClick={() =>
-                              updateStatus(
-                                appointment,
-                                "cancelled"
-                              )
+                              updateStatus(appointment, "cancelled")
                             }
-                            className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex items-center gap-1.5 rounded-lg bg-red-500/10 px-3 py-2 text-xs font-bold text-red-400 transition hover:bg-red-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
                           >
+                            <XCircle size={14} />
                             Reject
                           </button>
 
                         </div>
-
                       </td>
-
                     </tr>
-
                   ))}
-
                 </tbody>
 
               </table>
-
             </div>
+          )}
+        </div>
 
-          </div>
-
-        )}
+        {/* Footer Note */}
+        <div className="mt-5 flex items-start gap-2 text-xs leading-5 text-slate-500">
+          <AlertCircle size={15} className="mt-0.5 shrink-0 text-cyan-500" />
+          Approving or rejecting a request will update its status and attempt to send an email notification.
+        </div>
 
       </main>
-
     </div>
   );
 }
