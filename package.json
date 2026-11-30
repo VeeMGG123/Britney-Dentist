@@ -16,7 +16,7 @@
     "postcss": "^8.5.26",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "resend": "^6.26.0"
+    "resend": "^6.26.0",
     "lucide-react": "^0.468.0"
   },
   "devDependencies": {
