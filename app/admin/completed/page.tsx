@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -31,7 +30,7 @@ type Appointment = {
   appointment_time: string;
   status: string;
   service_id: number | null;
-  services: { name: string }[] | null;
+  service_name: string;
 };
 
 export default function CompletedPage() {
@@ -44,33 +43,54 @@ export default function CompletedPage() {
   const loadAppointments = useCallback(async () => {
     setLoading(true);
 
-    const { data, error } = await supabase
-      .from("appointments")
-      .select(`
-        id,
-        patient_name,
-        phone,
-        email,
-        appointment_date,
-        appointment_time,
-        status,
-        service_id,
-        services (
-          name
-        )
-      `)
-      .eq("status", "completed")
-      .order("appointment_date", { ascending: false })
-      .order("appointment_time", { ascending: false });
+    try {
+      // Fetch appointments and services separately, then match by service_id.
+      const { data: appointmentsData, error: appointmentsError } =
+        await supabase
+          .from("appointments")
+          .select(`
+            id,
+            patient_name,
+            phone,
+            email,
+            appointment_date,
+            appointment_time,
+            status,
+            service_id
+          `)
+          .eq("status", "completed")
+          .order("appointment_date", { ascending: false })
+          .order("appointment_time", { ascending: false });
 
-    if (error) {
+      if (appointmentsError) throw appointmentsError;
+
+      const { data: servicesData, error: servicesError } = await supabase
+        .from("services")
+        .select("id, name");
+
+      if (servicesError) throw servicesError;
+
+      const servicesMap = new Map<number, string>(
+        (servicesData ?? []).map((service) => [service.id, service.name])
+      );
+
+      const formattedAppointments: Appointment[] = (
+        appointmentsData ?? []
+      ).map((appointment) => ({
+        ...appointment,
+        service_name:
+          appointment.service_id !== null
+            ? servicesMap.get(appointment.service_id) ?? "Unknown service"
+            : "Unknown service",
+      }));
+
+      setAppointments(formattedAppointments);
+    } catch (error) {
       console.error("Error loading completed appointments:", error);
       setAppointments([]);
-    } else {
-      setAppointments((data || []) as unknown as Appointment[]);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }, [supabase]);
 
   const checkAdmin = useCallback(async () => {
@@ -130,7 +150,6 @@ export default function CompletedPage() {
 
       <main className="min-h-screen px-5 py-8 sm:px-8 lg:ml-64 lg:px-10">
         <div className="mx-auto max-w-[1500px]">
-
           {/* Header */}
           <div className="mb-9 flex flex-col justify-between gap-5 border-b border-slate-700/60 pb-8 xl:flex-row xl:items-center">
             <div>
@@ -179,8 +198,6 @@ export default function CompletedPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-
-              {/* Total */}
               <div className="rounded-2xl border border-emerald-500/20 bg-[#142236] p-5 transition hover:border-emerald-500/40">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium text-slate-400">
@@ -200,7 +217,6 @@ export default function CompletedPage() {
                 </p>
               </div>
 
-              {/* Today */}
               <div className="rounded-2xl border border-cyan-500/20 bg-[#142236] p-5 transition hover:border-cyan-500/40">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium text-slate-400">
@@ -220,7 +236,6 @@ export default function CompletedPage() {
                 </p>
               </div>
 
-              {/* Patients */}
               <div className="rounded-2xl border border-blue-500/20 bg-[#142236] p-5 transition hover:border-blue-500/40">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium text-slate-400">
@@ -244,14 +259,11 @@ export default function CompletedPage() {
 
           {/* Table */}
           <section className="overflow-hidden rounded-2xl border border-slate-700/70 bg-[#121e30] shadow-xl shadow-black/10">
-
             <div className="flex flex-col justify-between gap-3 border-b border-slate-700/70 p-5 sm:flex-row sm:items-center sm:p-6">
               <div>
                 <div className="flex items-center gap-2">
                   <ClipboardList size={19} className="text-cyan-400" />
-                  <h2 className="text-lg font-bold">
-                    Completed Bookings
-                  </h2>
+                  <h2 className="text-lg font-bold">Completed Bookings</h2>
                 </div>
 
                 <p className="mt-1 text-sm text-slate-500">
@@ -324,7 +336,6 @@ export default function CompletedPage() {
                         key={appointment.id}
                         className="transition hover:bg-[#19283d]/70"
                       >
-                        {/* Patient */}
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400">
@@ -342,7 +353,6 @@ export default function CompletedPage() {
                           </div>
                         </td>
 
-                        {/* Phone */}
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-2 text-sm text-slate-300">
                             <Phone size={14} className="text-slate-500" />
@@ -350,7 +360,6 @@ export default function CompletedPage() {
                           </div>
                         </td>
 
-                        {/* Email */}
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-2 text-sm text-slate-300">
                             <Mail size={14} className="text-slate-500" />
@@ -358,15 +367,13 @@ export default function CompletedPage() {
                           </div>
                         </td>
 
-                        {/* Service */}
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-2 text-sm text-slate-300">
                             <Stethoscope size={15} className="text-cyan-400" />
-                            {appointment.services?.[0]?.name || "—"}
+                            {appointment.service_name}
                           </div>
                         </td>
 
-                        {/* Date */}
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-2 text-sm text-slate-300">
                             <CalendarDays size={15} className="text-slate-500" />
@@ -374,7 +381,6 @@ export default function CompletedPage() {
                           </div>
                         </td>
 
-                        {/* Time */}
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-2 text-sm text-slate-300">
                             <Clock3 size={15} className="text-slate-500" />
@@ -382,7 +388,6 @@ export default function CompletedPage() {
                           </div>
                         </td>
 
-                        {/* Status */}
                         <td className="px-5 py-5">
                           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-400">
                             <CheckCircle2 size={13} />
@@ -396,7 +401,6 @@ export default function CompletedPage() {
               </div>
             )}
 
-            {/* Footer */}
             {!loading && appointments.length > 0 && (
               <div className="flex flex-col justify-between gap-2 border-t border-slate-700/70 bg-[#101a2a] px-5 py-4 text-xs text-slate-500 sm:flex-row sm:items-center">
                 <span>
@@ -411,14 +415,10 @@ export default function CompletedPage() {
             )}
           </section>
 
-          {/* Bottom Note */}
           <div className="mt-6 flex items-center gap-2 text-xs text-slate-600">
             <CheckCircle2 size={13} />
-            <span>
-              DR. BRITNEY Dental Clinic · Completed Appointments
-            </span>
+            <span>DR. BRITNEY Dental Clinic · Completed Appointments</span>
           </div>
-
         </div>
       </main>
     </div>
