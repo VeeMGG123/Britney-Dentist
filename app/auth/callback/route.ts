@@ -13,7 +13,9 @@ export async function GET(request: Request) {
       : "/#booking";
 
   if (!code) {
-    return NextResponse.redirect(new URL("/log-in?error=auth", url.origin));
+    return NextResponse.redirect(
+      new URL("/log-in?error=auth", url.origin)
+    );
   }
 
   const supabase = await createClient();
@@ -26,12 +28,21 @@ export async function GET(request: Request) {
     );
   }
 
+  // Password recovery: go directly to the reset-password page.
+  if (next === "/reset-password") {
+    return NextResponse.redirect(
+      new URL("/reset-password", url.origin)
+    );
+  }
+
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.redirect(new URL("/log-in", url.origin));
+    return NextResponse.redirect(
+      new URL("/log-in", url.origin)
+    );
   }
 
   const { data: profile } = await supabase
@@ -47,7 +58,11 @@ export async function GET(request: Request) {
     profile?.age !== undefined;
 
   if (!profileComplete) {
-    const completeProfileUrl = new URL("/complete-profile", url.origin);
+    const completeProfileUrl = new URL(
+      "/complete-profile",
+      url.origin
+    );
+
     completeProfileUrl.searchParams.set("next", next);
 
     return NextResponse.redirect(completeProfileUrl);
