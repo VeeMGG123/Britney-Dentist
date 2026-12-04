@@ -6,8 +6,9 @@ import {
   useTransform,
 } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-
+import { UserRound, LogOut, Settings, ChevronDown } from "lucide-react";
 type Service = {
   id: number;
   name: string;
@@ -36,6 +37,12 @@ type Review = {
   rating: number;
   comment: string;
   created_at: string | null;
+};
+
+type CurrentUser = {
+  id: string;
+  email: string;
+  fullName: string;
 };
 
 const faqs = [
@@ -172,6 +179,7 @@ function formatReviewDate(date: string | null) {
 }
 
 export default function HomePage() {
+  const router = useRouter();
   const heroRef = useRef<HTMLElement>(null);
   const bookingRef = useRef<HTMLDivElement>(null);
 
@@ -192,6 +200,11 @@ export default function HomePage() {
 
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
+  /* AUTHENTICATED ACCOUNT */
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+
   const [submitted, setSubmitted] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingError, setBookingError] = useState("");
@@ -207,11 +220,6 @@ export default function HomePage() {
   /* APPROVED REVIEWS */
   const [reviews, setReviews] = useState<Review[]>([]);
   const [reviewsLoading, setReviewsLoading] = useState(true);
-
-  /* PATIENT INFORMATION */
-  const [patientName, setPatientName] = useState("");
-  const [patientPhone, setPatientPhone] = useState("");
-  const [patientEmail, setPatientEmail] = useState("");
 
   /* TODAY - CLIENT ONLY TO AVOID HYDRATION ERROR */
   const [todayString, setTodayString] = useState("");
@@ -238,6 +246,73 @@ export default function HomePage() {
     [0, 0.8],
     [1, 0]
   );
+
+  useEffect(() => {
+    const supabase = createClient();
+    let mounted = true;
+
+    const loadCurrentUser = async () => {
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+
+        if (!mounted) return;
+
+        if (!user) {
+          setCurrentUser(null);
+          return;
+        }
+
+        const { data: profile, error } = await supabase
+          .from("users")
+          .select("full_name")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (error) {
+          console.error("Account profile error:", error);
+        }
+
+        if (mounted) {
+          setCurrentUser({
+            id: user.id,
+            email: user.email || "",
+            fullName:
+              profile?.full_name?.trim() ||
+              user.user_metadata?.full_name ||
+              "My Account",
+          });
+        }
+      } catch (error) {
+        console.error("Could not load signed-in account:", error);
+        if (mounted) setCurrentUser(null);
+      } finally {
+        if (mounted) setAuthLoading(false);
+      }
+    };
+
+    void loadCurrentUser();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session?.user) {
+        setCurrentUser(null);
+        setAuthLoading(false);
+        return;
+      }
+
+      Promise.resolve().then(() => {
+        void loadCurrentUser();
+      });
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     const today = new Date();
@@ -634,7 +709,40 @@ export default function HomePage() {
     }
   };
 
-  const scrollToBooking = () => {
+  const scrollToBooking = async () => {
+    const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      router.push(`/log-in?next=${encodeURIComponent("/#booking")}`);
+      return;
+    }
+
+    const { data: profile, error } = await supabase
+      .from("users")
+      .select("full_name, phone, age")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Could not verify booking profile:", error);
+      setBookingError("Could not load your account details. Please try again.");
+      return;
+    }
+
+    const profileComplete =
+      Boolean(profile?.full_name?.trim()) &&
+      Boolean(profile?.phone?.trim()) &&
+      profile?.age !== null &&
+      profile?.age !== undefined;
+
+    if (!profileComplete) {
+      router.push(`/complete-profile?next=${encodeURIComponent("/#booking")}`);
+      return;
+    }
+
     bookingRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "start",
@@ -661,12 +769,38 @@ export default function HomePage() {
     setBookingLoading(true);
 
     try {
-      if (!patientName.trim()) {
-        throw new Error("Please enter your full name.");
+      const supabase = createClient();
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        router.push(`/log-in?next=${encodeURIComponent("/#booking")}`);
+        return;
       }
 
-      if (!patientPhone.trim()) {
-        throw new Error("Please enter your phone number.");
+      const { data: profile, error: profileError } = await supabase
+        .from("users")
+        .select("full_name, phone, age")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        throw new Error("Could not load your account details. Please try again.");
+      }
+
+      const fullName = profile?.full_name?.trim() || "";
+      const phone = profile?.phone?.trim() || "";
+      const profileComplete =
+        Boolean(fullName) &&
+        Boolean(phone) &&
+        profile?.age !== null &&
+        profile?.age !== undefined;
+
+      if (!profileComplete) {
+        router.push(`/complete-profile?next=${encodeURIComponent("/#booking")}`);
+        return;
       }
 
       if (!selectedServiceId) {
@@ -731,8 +865,6 @@ export default function HomePage() {
         );
       }
 
-      const supabase = createClient();
-
       const service = services.find(
         (item) => item.id === selectedServiceId
       );
@@ -792,9 +924,10 @@ export default function HomePage() {
       const { error } = await supabase
         .from("appointments")
         .insert({
-          patient_name: patientName.trim(),
-          phone: patientPhone.trim(),
-          email: patientEmail.trim() || null,
+          user_id: user.id,
+          patient_name: fullName,
+          phone,
+          email: user.email || null,
           service_id: service.id,
           appointment_date: selectedDate,
           appointment_time: selectedTime,
@@ -854,9 +987,87 @@ export default function HomePage() {
             <a href="#reviews" className="transition hover:text-[#294CFF]">Patient Stories</a>
             <a href="#faq" className="transition hover:text-[#294CFF]">FAQs</a>
           </nav>
-          <button onClick={scrollToBooking} className="rounded-xl bg-[#294CFF] px-4 py-3 text-[10px] font-extrabold text-white shadow-lg shadow-[#294CFF]/20 transition hover:-translate-y-0.5 hover:bg-[#1838E8] md:px-6">
-            BOOK A VISIT <span className="ml-2">↗</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={scrollToBooking}
+              className="rounded-xl bg-[#294CFF] px-3 py-3 text-[9px] font-extrabold text-white shadow-lg shadow-[#294CFF]/20 transition hover:-translate-y-0.5 hover:bg-[#1838E8] sm:px-4 md:px-6 md:text-[10px]"
+            >
+              BOOK A VISIT <span className="ml-1">↗</span>
+            </button>
+
+            {authLoading ? (
+              <div className="h-10 w-10 animate-pulse rounded-full bg-[#E2E7FF]" />
+            ) : currentUser ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen((open) => !open)}
+                  aria-label="Open account menu"
+                  aria-expanded={profileMenuOpen}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#DCE1F8] bg-white text-[#294CFF] shadow-sm transition hover:border-[#294CFF] hover:bg-[#E9EDFF]"
+                >
+                  <UserRound size={19} />
+                  <ChevronDown size={11} className="ml-[-2px] mt-4" />
+                </button>
+
+                {profileMenuOpen && (
+                  <div className="absolute right-0 top-12 z-[60] w-64 overflow-hidden rounded-2xl border border-[#E3E6F1] bg-white p-2 text-[#171A2B] shadow-2xl">
+                    <div className="border-b border-[#EDF0FA] px-3 py-3">
+                      <p className="truncate text-sm font-extrabold">{currentUser.fullName}</p>
+                      <p className="mt-1 truncate text-xs text-[#858A9D]">{currentUser.email}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        router.push("/profile");
+                      }}
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-bold text-[#454B63] transition hover:bg-[#F0F2FB] hover:text-[#294CFF]"
+                    >
+                      <Settings size={16} /> Edit Profile
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const supabase = createClient();
+                        const { error } = await supabase.auth.signOut();
+
+                        if (error) {
+                          console.error("Logout error:", error);
+                          return;
+                        }
+
+                        setCurrentUser(null);
+                        setProfileMenuOpen(false);
+                        router.refresh();
+                      }}
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-bold text-red-600 transition hover:bg-red-50"
+                    >
+                      <LogOut size={16} /> Log Out
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => router.push("/sign-in")}
+                  className="rounded-xl border border-[#DCE1F8] bg-white px-2.5 py-3 text-[9px] font-extrabold text-[#294CFF] transition hover:bg-[#E9EDFF] sm:px-3"
+                >
+                  SIGN IN
+                </button>
+                <button
+                  type="button"
+                  onClick={() => router.push(`/log-in?next=${encodeURIComponent("/#booking")}`)}
+                  className="rounded-xl bg-[#171A2B] px-2.5 py-3 text-[9px] font-extrabold text-white transition hover:bg-[#294CFF] sm:px-3"
+                >
+                  LOG IN
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -1010,10 +1221,21 @@ export default function HomePage() {
               {!submitted ? <>
                 <div className="mb-8 flex items-start justify-between gap-4"><div><p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#294CFF]">Appointment request</p><h3 className="mt-2 text-3xl font-black tracking-[-.06em] md:text-4xl">Let's find your time.</h3></div><span className="hidden h-12 w-12 items-center justify-center rounded-2xl bg-[#E9EDFF] text-xl text-[#294CFF] sm:flex">✦</span></div>
                 <div className="grid gap-5">
-                  <div><label className="mb-2 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Full name</label><input required type="text" maxLength={100} placeholder="Your full name" value={patientName} onChange={(e) => { setPatientName(e.target.value); setBookingError(""); }} className="w-full rounded-xl border border-[#E3E6F1] bg-[#F7F8FC] px-4 py-4 text-sm outline-none transition focus:border-[#294CFF] focus:bg-white" /></div>
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div><label className="mb-2 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Phone number</label><input required type="tel" maxLength={30} placeholder="+20 1XX XXX XXXX" value={patientPhone} onChange={(e) => { setPatientPhone(e.target.value); setBookingError(""); }} className="w-full rounded-xl border border-[#E3E6F1] bg-[#F7F8FC] px-4 py-4 text-sm outline-none transition focus:border-[#294CFF] focus:bg-white" /></div>
-                    <div><label className="mb-2 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Email (optional)</label><input type="email" maxLength={150} placeholder="you@email.com" value={patientEmail} onChange={(e) => { setPatientEmail(e.target.value); setBookingError(""); }} className="w-full rounded-xl border border-[#E3E6F1] bg-[#F7F8FC] px-4 py-4 text-sm outline-none transition focus:border-[#294CFF] focus:bg-white" /></div>
+                  <div className="rounded-2xl border border-[#DCE1F8] bg-[#F5F7FF] px-4 py-4">
+                    <p className="text-[9px] font-extrabold uppercase tracking-[.14em] text-[#294CFF]">Your account details</p>
+                    <p className="mt-2 text-sm font-bold text-[#171A2B]">
+                      {currentUser?.fullName || "Signed-in patient"}
+                    </p>
+                    <p className="mt-1 text-xs text-[#858A9D]">
+                      Your name, phone number and email are taken securely from your profile. You do not need to enter them again.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => router.push("/profile")}
+                      className="mt-3 text-[10px] font-extrabold text-[#294CFF] underline underline-offset-4"
+                    >
+                      EDIT MY PROFILE
+                    </button>
                   </div>
                   <div><label className="mb-3 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Choose a service</label>{services.length === 0 ? <div className="rounded-xl bg-[#F7F8FC] px-4 py-4 text-sm text-[#858A9D]">Loading services...</div> : <div className="grid gap-2 sm:grid-cols-2">{services.map((service) => <button key={service.id} type="button" onClick={() => { setSelectedServiceId(service.id); setBookingError(""); }} className={`rounded-xl border px-4 py-3 text-left text-xs font-bold transition ${selectedServiceId === service.id ? "border-[#294CFF] bg-[#294CFF] text-white shadow-lg shadow-[#294CFF]/15" : "border-[#E3E6F1] bg-[#F7F8FC] text-[#62677D] hover:border-[#294CFF]"}`}>{service.name}</button>)}</div>}</div>
                   <div className="grid gap-5 sm:grid-cols-2">
@@ -1026,7 +1248,7 @@ export default function HomePage() {
                   <button type="submit" disabled={bookingLoading || services.length === 0 || workingHoursLoading || Boolean(availabilityError) || !selectedServiceId || !selectedDate || !selectedTime || !selectedDateIsWorkingDay || loadingTimes} className="mt-1 flex w-full items-center justify-center gap-3 rounded-xl bg-[#294CFF] px-7 py-5 text-xs font-extrabold text-white shadow-xl shadow-[#294CFF]/20 transition hover:bg-[#1838E8] disabled:cursor-not-allowed disabled:opacity-50">{bookingLoading ? "SENDING REQUEST..." : "REQUEST APPOINTMENT"} <span>↗</span></button>
                   <p className="text-center text-[10px] text-[#A0A4B3]">Your request will be reviewed by our clinic team.</p>
                 </div>
-              </> : <motion.div initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} className="flex min-h-[500px] flex-col items-center justify-center text-center"><div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#DDF5B7] text-3xl text-[#35551B]">✓</div><h3 className="mt-7 text-4xl font-black tracking-[-.06em]">REQUEST RECEIVED.</h3><p className="mt-4 max-w-md text-sm leading-7 text-[#7D8399]">Thank you. Your appointment request has been received. Our team will contact you shortly to confirm your appointment.</p><div className="mt-6 w-full max-w-sm rounded-2xl bg-[#F5F7FF] p-5 text-left text-xs text-[#62677D]"><p><strong>Service:</strong> {services.find((service) => service.id === selectedServiceId)?.name}</p><p className="mt-2"><strong>Date:</strong> {selectedDate}</p><p className="mt-2"><strong>Time:</strong> {selectedTime ? formatTime(selectedTime) : ""}</p></div><button type="button" onClick={() => { setSubmitted(false); setSelectedDate(""); setSelectedTime(""); setPatientName(""); setPatientPhone(""); setPatientEmail(""); setBookingError(""); setAvailabilityError(""); setBookedTimes([]); }} className="mt-8 rounded-xl border border-[#DCE1F2] px-6 py-3 text-xs font-extrabold text-[#294CFF] transition hover:bg-[#294CFF] hover:text-white">BOOK ANOTHER VISIT</button></motion.div>}
+              </> : <motion.div initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} className="flex min-h-[500px] flex-col items-center justify-center text-center"><div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#DDF5B7] text-3xl text-[#35551B]">✓</div><h3 className="mt-7 text-4xl font-black tracking-[-.06em]">REQUEST RECEIVED.</h3><p className="mt-4 max-w-md text-sm leading-7 text-[#7D8399]">Thank you. Your appointment request has been received. Our team will contact you shortly to confirm your appointment.</p><div className="mt-6 w-full max-w-sm rounded-2xl bg-[#F5F7FF] p-5 text-left text-xs text-[#62677D]"><p><strong>Service:</strong> {services.find((service) => service.id === selectedServiceId)?.name}</p><p className="mt-2"><strong>Date:</strong> {selectedDate}</p><p className="mt-2"><strong>Time:</strong> {selectedTime ? formatTime(selectedTime) : ""}</p></div><button type="button" onClick={() => { setSubmitted(false); setSelectedDate(""); setSelectedTime(""); setBookingError(""); setAvailabilityError(""); setBookedTimes([]); }} className="mt-8 rounded-xl border border-[#DCE1F2] px-6 py-3 text-xs font-extrabold text-[#294CFF] transition hover:bg-[#294CFF] hover:text-white">BOOK ANOTHER VISIT</button></motion.div>}
             </form>
           </Reveal>
         </div>
