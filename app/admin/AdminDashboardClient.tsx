@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -6,9 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   CalendarDays,
   CalendarCheck,
-  CalendarClock,
   CheckCircle2,
-  XCircle,
   Users,
   TrendingUp,
   Clock3,
@@ -34,7 +31,7 @@ type Appointment = {
   appointment_time: string;
   status: string;
   service_id: number | null;
-  services: { name: string }[] | { name: string } | null;
+  services: { name: string } | null;
 };
 
 type ServiceStat = {
@@ -46,13 +43,11 @@ const getLocalDateString = (date = new Date()) => {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
-
   return `${year}-${month}-${day}`;
 };
 
 const formatDate = (date: string) => {
   if (!date) return "—";
-
   return new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -62,25 +57,17 @@ const formatDate = (date: string) => {
 
 const formatTime = (time: string) => {
   if (!time) return "—";
-
   const [hours, minutes] = time.split(":");
   const date = new Date();
-
   date.setHours(Number(hours), Number(minutes), 0, 0);
-
   return date.toLocaleTimeString("en-US", {
     hour: "2-digit",
     minute: "2-digit",
   });
 };
 
-const getServiceName = (appointment: Appointment) => {
-  if (Array.isArray(appointment.services)) {
-    return appointment.services[0]?.name ?? "Unknown service";
-  }
-
-  return appointment.services?.name ?? "Unknown service";
-};
+const getServiceName = (appointment: Appointment) =>
+  appointment.services?.name ?? "Unknown service";
 
 const statusStyles: Record<string, string> = {
   pending: "bg-amber-400/10 text-amber-300 border-amber-400/20",
@@ -98,7 +85,6 @@ const statusLabels: Record<string, string> = {
 
 export default function AdminDashboard() {
   const router = useRouter();
-
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -136,44 +122,74 @@ export default function AdminDashboard() {
     return true;
   }, [router, supabase]);
 
-  const loadAppointments = useCallback(async (showRefresh = false) => {
-    if (showRefresh) setRefreshing(true);
-    else setLoading(true);
+  const loadAppointments = useCallback(
+    async (showRefresh = false) => {
+      if (showRefresh) setRefreshing(true);
+      else setLoading(true);
 
-    setError("");
+      setError("");
 
-    try {
-      const isAdmin = await checkAdmin();
+      try {
+        const isAdmin = await checkAdmin();
+        if (!isAdmin) return;
 
-      if (!isAdmin) return;
+        // Fetch appointments and services separately, then match by service_id.
+        // This avoids relying on Supabase's automatic relationship response.
+        const { data: appointmentsData, error: appointmentsError } =
+          await supabase
+            .from("appointments")
+            .select(
+              `
+                id,
+                patient_name,
+                phone,
+                email,
+                appointment_date,
+                appointment_time,
+                status,
+                service_id
+              `
+            )
+            .order("appointment_date", { ascending: false })
+            .order("appointment_time", { ascending: false });
 
-      const { data, error: fetchError } = await supabase
-        .from("appointments")
-        .select(`
-          id,
-          patient_name,
-          phone,
-          email,
-          appointment_date,
-          appointment_time,
-          status,
-          service_id,
-          services ( name )
-        `)
-        .order("appointment_date", { ascending: false })
-        .order("appointment_time", { ascending: false });
+        if (appointmentsError) throw appointmentsError;
 
-      if (fetchError) throw fetchError;
+        const { data: servicesData, error: servicesError } = await supabase
+          .from("services")
+          .select("id, name");
 
-      setAppointments((data ?? []) as Appointment[]);
-    } catch (err) {
-      console.error("Dashboard loading error:", err);
-      setError("Unable to load appointments. Please try again.");
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [checkAdmin, supabase]);
+        if (servicesError) throw servicesError;
+
+        const servicesMap = new Map<number, string>(
+          (servicesData ?? []).map((service) => [service.id, service.name])
+        );
+
+        const formattedAppointments: Appointment[] = (
+          appointmentsData ?? []
+        ).map((appointment) => ({
+          ...appointment,
+          services:
+            appointment.service_id !== null
+              ? {
+                  name:
+                    servicesMap.get(appointment.service_id) ??
+                    "Unknown service",
+                }
+              : null,
+        }));
+
+        setAppointments(formattedAppointments);
+      } catch (err) {
+        console.error("Dashboard loading error:", err);
+        setError("Unable to load appointments. Please try again.");
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    [checkAdmin, supabase]
+  );
 
   useEffect(() => {
     loadAppointments();
@@ -206,9 +222,7 @@ export default function AdminDashboard() {
       try {
         const response = await fetch("/api/send-appointment-email", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             email: appointment.email,
             patientName: appointment.patient_name,
@@ -239,13 +253,11 @@ export default function AdminDashboard() {
 
   const stats = useMemo(() => {
     const today = getLocalDateString();
-
     const total = appointments.length;
     const pending = appointments.filter((a) => a.status === "pending").length;
     const confirmed = appointments.filter((a) => a.status === "confirmed").length;
     const completed = appointments.filter((a) => a.status === "completed").length;
     const cancelled = appointments.filter((a) => a.status === "cancelled").length;
-
     const todayCount = appointments.filter(
       (a) => a.appointment_date === today
     ).length;
@@ -253,7 +265,6 @@ export default function AdminDashboard() {
     const lastWeek = new Date();
     lastWeek.setDate(lastWeek.getDate() - 6);
     const lastWeekString = getLocalDateString(lastWeek);
-
     const last7Days = appointments.filter(
       (a) =>
         a.appointment_date >= lastWeekString &&
@@ -277,12 +288,10 @@ export default function AdminDashboard() {
 
   const serviceStats = useMemo(() => {
     const counts: Record<string, number> = {};
-
     appointments.forEach((appointment) => {
       const name = getServiceName(appointment);
       counts[name] = (counts[name] || 0) + 1;
     });
-
     return Object.entries(counts)
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count)
@@ -291,44 +300,38 @@ export default function AdminDashboard() {
 
   const weeklyStats = useMemo(() => {
     const days = [];
-
     for (let i = 6; i >= 0; i--) {
       const date = new Date();
       date.setDate(date.getDate() - i);
-
       const dateString = getLocalDateString(date);
-
       const count = appointments.filter(
         (a) => a.appointment_date === dateString
       ).length;
-
       days.push({
         label: date.toLocaleDateString("en-US", { weekday: "short" }),
         count,
       });
     }
-
     return days;
   }, [appointments]);
 
-  const maxWeeklyCount = Math.max(
-    ...weeklyStats.map((day) => day.count),
-    1
+  const maxWeeklyCount = Math.max(...weeklyStats.map((day) => day.count), 1);
+
+  const filteredAppointments = useMemo(
+    () =>
+      appointments.filter((appointment) => {
+        const matchesSearch =
+          appointment.patient_name
+            .toLowerCase()
+            .includes(search.toLowerCase()) ||
+          appointment.email.toLowerCase().includes(search.toLowerCase()) ||
+          appointment.phone.includes(search);
+        const matchesFilter =
+          filter === "all" || appointment.status === filter;
+        return matchesSearch && matchesFilter;
+      }),
+    [appointments, search, filter]
   );
-
-  const filteredAppointments = useMemo(() => {
-    return appointments.filter((appointment) => {
-      const matchesSearch =
-        appointment.patient_name.toLowerCase().includes(search.toLowerCase()) ||
-        appointment.email.toLowerCase().includes(search.toLowerCase()) ||
-        appointment.phone.includes(search);
-
-      const matchesFilter =
-        filter === "all" || appointment.status === filter;
-
-      return matchesSearch && matchesFilter;
-    });
-  }, [appointments, search, filter]);
 
   const statusData = [
     {
@@ -402,19 +405,15 @@ export default function AdminDashboard() {
 
       <main className="min-h-screen p-5 pt-7 sm:p-8 lg:ml-64 lg:p-10">
         <div className="mx-auto max-w-[1500px]">
-
-          {/* Header */}
           <header className="mb-9 flex flex-col justify-between gap-5 border-b border-white/10 pb-7 md:flex-row md:items-center">
             <div>
               <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[2px] text-cyan-400">
                 <Activity size={14} />
                 Clinic Overview
               </div>
-
               <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
                 Dashboard
               </h1>
-
               <p className="mt-2 text-sm text-slate-400">
                 Welcome back. Here&apos;s what&apos;s happening at your clinic.
               </p>
@@ -430,7 +429,6 @@ export default function AdminDashboard() {
                   year: "numeric",
                 })}
               </div>
-
               <button
                 onClick={() => loadAppointments(true)}
                 disabled={refreshing}
@@ -445,7 +443,6 @@ export default function AdminDashboard() {
             </div>
           </header>
 
-          {/* Alerts */}
           {error && (
             <div className="mb-6 flex items-center gap-3 rounded-xl border border-rose-400/20 bg-rose-400/10 p-4 text-sm text-rose-300">
               <AlertCircle size={18} />
@@ -460,7 +457,6 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          {/* Stats */}
           <section className="mb-8">
             <div className="mb-5 flex items-center justify-between">
               <div>
@@ -469,7 +465,6 @@ export default function AdminDashboard() {
                   Your clinic performance at a glance
                 </p>
               </div>
-
               <span className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Live statistics
               </span>
@@ -478,7 +473,6 @@ export default function AdminDashboard() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {statCards.map((card) => {
                 const Icon = card.icon;
-
                 return (
                   <div
                     key={card.title}
@@ -489,21 +483,17 @@ export default function AdminDashboard() {
                         <p className="text-xs font-semibold text-slate-400">
                           {card.title}
                         </p>
-
                         <h3 className="mt-4 text-3xl font-extrabold tracking-tight">
                           {loading ? "—" : card.value}
                         </h3>
-
                         <p className="mt-2 text-[11px] text-slate-500">
                           {card.subtitle}
                         </p>
                       </div>
-
                       <div className={`rounded-xl p-3 ${card.bg}`}>
                         <Icon size={22} className={card.color} />
                       </div>
                     </div>
-
                     <div className="absolute -bottom-9 -right-8 h-24 w-24 rounded-full bg-cyan-400/[0.04] blur-2xl transition group-hover:bg-cyan-400/[0.10]" />
                   </div>
                 );
@@ -511,7 +501,6 @@ export default function AdminDashboard() {
             </div>
           </section>
 
-          {/* Secondary stats */}
           <section className="mb-8 grid gap-4 sm:grid-cols-3">
             <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-[#131f31] p-5">
               <div className="rounded-xl bg-violet-400/10 p-3 text-violet-300">
@@ -553,10 +542,7 @@ export default function AdminDashboard() {
             </div>
           </section>
 
-          {/* Analytics */}
           <section className="mb-8 grid gap-5 xl:grid-cols-2">
-
-            {/* Weekly chart */}
             <div className="rounded-2xl border border-white/10 bg-[#131f31] p-6">
               <div className="mb-7 flex items-center justify-between">
                 <div>
@@ -565,7 +551,6 @@ export default function AdminDashboard() {
                     Appointments over the last 7 days
                   </p>
                 </div>
-
                 <div className="rounded-xl bg-cyan-400/10 p-3 text-cyan-300">
                   <TrendingUp size={20} />
                 </div>
@@ -577,7 +562,6 @@ export default function AdminDashboard() {
                     day.count === 0
                       ? 4
                       : Math.max((day.count / maxWeeklyCount) * 100, 8);
-
                   return (
                     <div
                       key={day.label}
@@ -586,14 +570,12 @@ export default function AdminDashboard() {
                       <span className="text-[10px] font-bold text-slate-400">
                         {day.count}
                       </span>
-
                       <div className="flex h-32 w-full items-end justify-center rounded-t-lg bg-white/[0.025]">
                         <div
                           className="w-full max-w-9 rounded-t-lg bg-gradient-to-t from-blue-600 to-cyan-300 transition-all duration-500"
                           style={{ height: `${height}%` }}
                         />
                       </div>
-
                       <span className="text-[10px] font-semibold text-slate-500">
                         {day.label}
                       </span>
@@ -603,7 +585,6 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            {/* Status chart */}
             <div className="rounded-2xl border border-white/10 bg-[#131f31] p-6">
               <div className="mb-7 flex items-center justify-between">
                 <div>
@@ -612,7 +593,6 @@ export default function AdminDashboard() {
                     Distribution of all appointments
                   </p>
                 </div>
-
                 <div className="rounded-xl bg-violet-400/10 p-3 text-violet-300">
                   <Activity size={20} />
                 </div>
@@ -627,7 +607,6 @@ export default function AdminDashboard() {
                     {loading ? "—" : stats.total}
                   </span>
                 </div>
-
                 <div className="flex h-3 overflow-hidden rounded-full bg-white/5">
                   {statusData.map((item) => (
                     <div
@@ -656,7 +635,6 @@ export default function AdminDashboard() {
                         {item.label}
                       </span>
                     </div>
-
                     <span className={`text-sm font-bold ${item.textColor}`}>
                       {loading ? "—" : item.count}
                     </span>
@@ -666,7 +644,6 @@ export default function AdminDashboard() {
             </div>
           </section>
 
-          {/* Services */}
           <section className="mb-8 rounded-2xl border border-white/10 bg-[#131f31] p-6">
             <div className="mb-6 flex items-center justify-between">
               <div>
@@ -675,7 +652,6 @@ export default function AdminDashboard() {
                   Most requested clinic services
                 </p>
               </div>
-
               <div className="rounded-xl bg-cyan-400/10 p-3 text-cyan-300">
                 <Stethoscope size={20} />
               </div>
@@ -690,7 +666,6 @@ export default function AdminDashboard() {
                 {serviceStats.map((service, index) => {
                   const maxCount = serviceStats[0]?.count || 1;
                   const percentage = (service.count / maxCount) * 100;
-
                   return (
                     <div key={service.name}>
                       <div className="mb-2 flex items-center justify-between gap-3">
@@ -702,12 +677,10 @@ export default function AdminDashboard() {
                             {service.name}
                           </span>
                         </div>
-
                         <span className="text-xs font-bold text-slate-400">
                           {service.count} bookings
                         </span>
                       </div>
-
                       <div className="h-2 overflow-hidden rounded-full bg-white/5">
                         <div
                           className="h-full rounded-full bg-gradient-to-r from-blue-600 to-cyan-300 transition-all duration-500"
@@ -721,7 +694,6 @@ export default function AdminDashboard() {
             )}
           </section>
 
-          {/* Appointments */}
           <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#131f31]">
             <div className="flex flex-col justify-between gap-4 border-b border-white/10 p-6 lg:flex-row lg:items-center">
               <div>
@@ -744,7 +716,6 @@ export default function AdminDashboard() {
                     className="w-full rounded-xl border border-white/10 bg-[#0b1220] py-2.5 pl-9 pr-3 text-xs text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-400/50 sm:w-52"
                   />
                 </div>
-
                 <select
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
@@ -779,12 +750,11 @@ export default function AdminDashboard() {
                     <tr className="border-b border-white/10 bg-white/[0.02] text-[10px] uppercase tracking-wider text-slate-500">
                       <th className="px-6 py-4 font-bold">Patient</th>
                       <th className="px-6 py-4 font-bold">Service</th>
-                      <th className="px-6 py-4 font-bold">Date & Time</th>
+                      <th className="px-6 py-4 font-bold">Date &amp; Time</th>
                       <th className="px-6 py-4 font-bold">Status</th>
                       <th className="px-6 py-4 font-bold">Actions</th>
                     </tr>
                   </thead>
-
                   <tbody className="divide-y divide-white/[0.06]">
                     {filteredAppointments.map((appointment) => (
                       <tr
@@ -796,7 +766,6 @@ export default function AdminDashboard() {
                             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/10 text-sm font-bold text-cyan-300">
                               {appointment.patient_name?.charAt(0)?.toUpperCase() || "P"}
                             </div>
-
                             <div>
                               <p className="text-sm font-semibold text-white">
                                 {appointment.patient_name}
@@ -810,13 +779,11 @@ export default function AdminDashboard() {
                             </div>
                           </div>
                         </td>
-
                         <td className="px-6 py-4">
                           <span className="text-xs font-medium text-slate-300">
                             {getServiceName(appointment)}
                           </span>
                         </td>
-
                         <td className="px-6 py-4">
                           <p className="text-xs font-semibold text-slate-200">
                             {formatDate(appointment.appointment_date)}
@@ -825,7 +792,6 @@ export default function AdminDashboard() {
                             {formatTime(appointment.appointment_time)}
                           </p>
                         </td>
-
                         <td className="px-6 py-4">
                           <span
                             className={`inline-flex rounded-lg border px-2.5 py-1.5 text-[10px] font-bold ${
@@ -836,7 +802,6 @@ export default function AdminDashboard() {
                             {statusLabels[appointment.status] || appointment.status}
                           </span>
                         </td>
-
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-2">
                             {appointment.status === "pending" && (
@@ -850,7 +815,6 @@ export default function AdminDashboard() {
                                 >
                                   Accept
                                 </button>
-
                                 <button
                                   onClick={() =>
                                     updateStatus(appointment, "cancelled")
@@ -874,7 +838,6 @@ export default function AdminDashboard() {
                                 >
                                   Complete
                                 </button>
-
                                 <button
                                   onClick={() =>
                                     updateStatus(appointment, "cancelled")
@@ -913,7 +876,6 @@ export default function AdminDashboard() {
               <p className="text-[11px] text-slate-500">
                 Showing {filteredAppointments.length} of {appointments.length} appointments
               </p>
-
               <button
                 onClick={() => router.push("/admin/pending")}
                 className="flex items-center gap-2 text-xs font-bold text-cyan-300 transition hover:text-cyan-200"
@@ -924,7 +886,6 @@ export default function AdminDashboard() {
             </div>
           </section>
 
-          {/* Footer */}
           <footer className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-white/[0.06] pt-5 text-[10px] text-slate-600 sm:flex-row">
             <p>© 2026 DR. BRITNEY Dental Clinic. All rights reserved.</p>
             <p className="flex items-center gap-2">
