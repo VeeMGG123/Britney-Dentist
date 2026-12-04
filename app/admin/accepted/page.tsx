@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -32,7 +31,7 @@ type Appointment = {
   appointment_time: string;
   status: string;
   service_id: number | null;
-  services: { name: string }[] | null;
+  services: { name: string } | null;
 };
 
 export default function AcceptedPage() {
@@ -46,33 +45,58 @@ export default function AcceptedPage() {
   const loadAppointments = useCallback(async () => {
     setLoading(true);
 
-    const { data, error } = await supabase
-      .from("appointments")
-      .select(`
-        id,
-        patient_name,
-        phone,
-        email,
-        appointment_date,
-        appointment_time,
-        status,
-        service_id,
-        services (
-          name
-        )
-      `)
-      .eq("status", "confirmed")
-      .order("appointment_date", { ascending: true })
-      .order("appointment_time", { ascending: true });
+    try {
+      // Load appointment rows first, then match each service using service_id.
+      const { data: appointmentsData, error: appointmentsError } =
+        await supabase
+          .from("appointments")
+          .select(`
+            id,
+            patient_name,
+            phone,
+            email,
+            appointment_date,
+            appointment_time,
+            status,
+            service_id
+          `)
+          .eq("status", "confirmed")
+          .order("appointment_date", { ascending: true })
+          .order("appointment_time", { ascending: true });
 
-    if (error) {
+      if (appointmentsError) throw appointmentsError;
+
+      const { data: servicesData, error: servicesError } = await supabase
+        .from("services")
+        .select("id, name");
+
+      if (servicesError) throw servicesError;
+
+      const servicesMap = new Map<number, string>(
+        (servicesData ?? []).map((service) => [service.id, service.name])
+      );
+
+      const formattedAppointments: Appointment[] = (
+        appointmentsData ?? []
+      ).map((appointment) => ({
+        ...appointment,
+        services:
+          appointment.service_id !== null
+            ? {
+                name:
+                  servicesMap.get(appointment.service_id) ??
+                  "Unknown service",
+              }
+            : null,
+      }));
+
+      setAppointments(formattedAppointments);
+    } catch (error) {
       console.error("Error loading accepted appointments:", error);
       setAppointments([]);
-    } else {
-      setAppointments((data || []) as unknown as Appointment[]);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }, [supabase]);
 
   const checkAdmin = useCallback(async () => {
@@ -130,8 +154,7 @@ export default function AcceptedPage() {
         body: JSON.stringify({
           email: appointment.email,
           patientName: appointment.patient_name,
-          serviceName:
-            appointment.services?.[0]?.name || "Dental Appointment",
+          serviceName: appointment.services?.name || "Unknown service",
           appointmentDate: appointment.appointment_date,
           appointmentTime: appointment.appointment_time,
           status: newStatus,
@@ -172,7 +195,6 @@ export default function AcceptedPage() {
 
       <main className="min-h-screen px-5 py-8 sm:px-8 lg:ml-64 lg:px-10">
         <div className="mx-auto max-w-[1500px]">
-
           {/* Header */}
           <div className="mb-9 flex flex-col justify-between gap-5 border-b border-slate-700/60 pb-8 xl:flex-row xl:items-center">
             <div>
@@ -276,14 +298,11 @@ export default function AcceptedPage() {
 
           {/* Appointments Table */}
           <section className="overflow-hidden rounded-2xl border border-slate-700/70 bg-[#121e30] shadow-xl shadow-black/10">
-
             <div className="flex flex-col justify-between gap-3 border-b border-slate-700/70 p-5 sm:flex-row sm:items-center sm:p-6">
               <div>
                 <div className="flex items-center gap-2">
                   <ClipboardList size={19} className="text-cyan-400" />
-                  <h2 className="text-lg font-bold">
-                    Confirmed Bookings
-                  </h2>
+                  <h2 className="text-lg font-bold">Confirmed Bookings</h2>
                 </div>
                 <p className="mt-1 text-sm text-slate-500">
                   Review patient details and update appointment status.
@@ -355,7 +374,6 @@ export default function AcceptedPage() {
                         key={appointment.id}
                         className="transition hover:bg-[#19283d]/70"
                       >
-                        {/* Patient */}
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400">
@@ -374,7 +392,6 @@ export default function AcceptedPage() {
                           </div>
                         </td>
 
-                        {/* Phone */}
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-2 text-sm text-slate-300">
                             <Phone size={14} className="text-slate-500" />
@@ -382,16 +399,13 @@ export default function AcceptedPage() {
                           </div>
                         </td>
 
-                        {/* Service */}
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-2 text-sm text-slate-300">
                             <Stethoscope size={15} className="text-cyan-400" />
-                            {appointment.services?.[0]?.name ||
-                              "Dental Appointment"}
+                            {appointment.services?.name ?? "Unknown service"}
                           </div>
                         </td>
 
-                        {/* Date */}
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-2 text-sm text-slate-300">
                             <CalendarDays size={15} className="text-slate-500" />
@@ -399,7 +413,6 @@ export default function AcceptedPage() {
                           </div>
                         </td>
 
-                        {/* Time */}
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-2 text-sm text-slate-300">
                             <Clock3 size={15} className="text-slate-500" />
@@ -407,7 +420,6 @@ export default function AcceptedPage() {
                           </div>
                         </td>
 
-                        {/* Status */}
                         <td className="px-5 py-5">
                           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-400">
                             <CircleCheck size={13} />
@@ -415,7 +427,6 @@ export default function AcceptedPage() {
                           </span>
                         </td>
 
-                        {/* Actions */}
                         <td className="px-5 py-5">
                           <div className="flex items-center gap-2">
                             <button
@@ -452,7 +463,6 @@ export default function AcceptedPage() {
               </div>
             )}
 
-            {/* Footer */}
             {!loading && appointments.length > 0 && (
               <div className="flex flex-col justify-between gap-2 border-t border-slate-700/70 bg-[#101a2a] px-5 py-4 text-xs text-slate-500 sm:flex-row sm:items-center">
                 <span>
@@ -466,12 +476,9 @@ export default function AcceptedPage() {
             )}
           </section>
 
-          {/* Bottom Note */}
           <div className="mt-6 flex items-center gap-2 text-xs text-slate-600">
             <ArrowRight size={13} />
-            <span>
-              DR. BRITNEY Dental Clinic · Appointment Management
-            </span>
+            <span>DR. BRITNEY Dental Clinic · Appointment Management</span>
           </div>
         </div>
       </main>
