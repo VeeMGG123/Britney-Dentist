@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CalendarX,
@@ -13,7 +13,6 @@ import {
   XCircle,
   ClipboardList,
   Stethoscope,
-  AlertCircle,
   Mail,
   ShieldCheck,
   Ban,
@@ -31,26 +30,101 @@ type Appointment = {
   appointment_time: string;
   status: string;
   service_id: number | null;
-  services: { name: string }[] | null;
+  service_name: string;
+};
+
+type Service = {
+  id: number;
+  name: string;
 };
 
 export default function RejectedPage() {
   const router = useRouter();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    checkAdmin();
-  }, []);
+  const loadAppointments = useCallback(async () => {
+    setLoading(true);
 
-  async function checkAdmin() {
+    try {
+      // Fetch appointments and services separately.
+      const [
+        { data: appointmentData, error: appointmentsError },
+        { data: serviceData, error: servicesError },
+      ] = await Promise.all([
+        supabase
+          .from("appointments")
+          .select(`
+            id,
+            patient_name,
+            phone,
+            email,
+            appointment_date,
+            appointment_time,
+            status,
+            service_id
+          `)
+          .eq("status", "cancelled")
+          .order("appointment_date", { ascending: false })
+          .order("appointment_time", { ascending: false }),
+
+        supabase
+          .from("services")
+          .select("id, name"),
+      ]);
+
+      if (appointmentsError) {
+        console.error(
+          "Error loading rejected appointments:",
+          appointmentsError
+        );
+        setAppointments([]);
+        return;
+      }
+
+      if (servicesError) {
+        console.error("Error loading services:", servicesError);
+      }
+
+      const serviceNames = new Map<number, string>(
+        (serviceData || []).map((service: Service) => [
+          Number(service.id),
+          service.name,
+        ])
+      );
+
+      const formattedAppointments: Appointment[] = (
+        appointmentData || []
+      ).map((appointment) => ({
+        ...appointment,
+        service_name:
+          appointment.service_id !== null
+            ? serviceNames.get(Number(appointment.service_id)) ||
+              "Unknown service"
+            : "Unknown service",
+      }));
+
+      setAppointments(formattedAppointments);
+    } catch (error) {
+      console.error(
+        "Unexpected error loading rejected appointments:",
+        error
+      );
+      setAppointments([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [supabase]);
+
+  const checkAdmin = useCallback(async () => {
     const {
       data: { user },
+      error: userError,
     } = await supabase.auth.getUser();
 
-    if (!user) {
+    if (userError || !user) {
       router.replace("/admin/login");
       return;
     }
@@ -67,39 +141,11 @@ export default function RejectedPage() {
     }
 
     await loadAppointments();
-  }
+  }, [supabase, router, loadAppointments]);
 
-  async function loadAppointments() {
-    setLoading(true);
-
-    const { data, error } = await supabase
-      .from("appointments")
-      .select(`
-        id,
-        patient_name,
-        phone,
-        email,
-        appointment_date,
-        appointment_time,
-        status,
-        service_id,
-        services (
-          name
-        )
-      `)
-      .eq("status", "cancelled")
-      .order("appointment_date", { ascending: false })
-      .order("appointment_time", { ascending: false });
-
-    if (error) {
-      console.error("Error loading rejected appointments:", error);
-      setAppointments([]);
-    } else {
-      setAppointments((data || []) as unknown as Appointment[]);
-    }
-
-    setLoading(false);
-  }
+  useEffect(() => {
+    void checkAdmin();
+  }, [checkAdmin]);
 
   function formatDate(date: string) {
     return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
@@ -114,7 +160,7 @@ export default function RejectedPage() {
     <div className="min-h-screen bg-[#0b1220] text-white">
       <AdminSidebar />
 
-      <main className="ml-64 min-h-screen p-6 sm:p-8 lg:p-10">
+      <main className="min-h-screen p-6 sm:p-8 lg:ml-64 lg:p-10">
 
         {/* Header */}
         <div className="mb-8 flex flex-col justify-between gap-5 border-b border-slate-700/70 pb-8 xl:flex-row xl:items-center">
@@ -357,8 +403,7 @@ export default function RejectedPage() {
                       <td className="px-6 py-5">
                         <div className="flex items-center gap-2 text-sm text-slate-300">
                           <Stethoscope size={15} className="text-cyan-400" />
-                          {appointment.services?.[0]?.name ||
-                            "Dental Appointment"}
+                          {appointment.service_name}
                         </div>
                       </td>
 
