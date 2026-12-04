@@ -2,7 +2,6 @@
 
 import {
   motion,
-  useInView,
   useScroll,
   useTransform,
 } from "framer-motion";
@@ -85,28 +84,6 @@ function Reveal({
     >
       {children}
     </motion.div>
-  );
-}
-
-function Counter({
-  number,
-  label,
-}: {
-  number: string;
-  label: string;
-}) {
-  return (
-    <Reveal>
-      <div className="border-l border-[#20263D]/20 pl-5">
-        <div className="text-5xl font-medium tracking-[-0.06em] text-[#20263D] md:text-6xl">
-          {number}
-        </div>
-
-        <div className="mt-2 text-[10px] font-semibold tracking-[0.2em] text-[#20263D]/50">
-          {label}
-        </div>
-      </div>
-    </Reveal>
   );
 }
 
@@ -197,7 +174,6 @@ function formatReviewDate(date: string | null) {
 export default function HomePage() {
   const heroRef = useRef<HTMLElement>(null);
   const bookingRef = useRef<HTMLDivElement>(null);
-  const statsRef = useRef<HTMLDivElement>(null);
 
   const [services, setServices] = useState<Service[]>([]);
   const [selectedServiceId, setSelectedServiceId] = useState<number | null>(
@@ -239,11 +215,6 @@ export default function HomePage() {
 
   /* TODAY - CLIENT ONLY TO AVOID HYDRATION ERROR */
   const [todayString, setTodayString] = useState("");
-
-  const statsInView = useInView(statsRef, {
-    once: true,
-    amount: 0.3,
-  });
 
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -399,8 +370,7 @@ export default function HomePage() {
       mounted = false;
     };
   }, []);
-
-  /*
+    /*
     LOAD APPROVED REVIEWS
   */
   useEffect(() => {
@@ -458,7 +428,8 @@ export default function HomePage() {
       mounted = false;
     };
   }, []);
-    /*
+
+  /*
     LOAD BOOKED TIMES
   */
   useEffect(() => {
@@ -868,1220 +839,255 @@ export default function HomePage() {
       setBookingLoading(false);
     }
   };
-
-  return (
-    <main className="min-h-screen overflow-x-hidden bg-[#FAF7F1] text-[#20263D]">
-
+    return (
+    <main className="min-h-screen overflow-hidden bg-[#F5F7FF] text-[#171A2B] selection:bg-[#294CFF] selection:text-white">
       {/* NAVIGATION */}
-      <header className="fixed left-0 right-0 top-0 z-50">
-        <div className="mx-auto mt-3 flex max-w-[1450px] items-center justify-between rounded-full border border-white/30 bg-[#FAF7F1]/85 px-5 py-3 shadow-xl shadow-[#20263D]/10 backdrop-blur-2xl md:px-7">
-          <a
-            href="#home"
-            className="text-sm font-semibold tracking-[-0.04em] md:text-base"
-          >
-            DR<span className="text-[#B88A52]">.</span>{" "}
-            BRITNEY
+      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between rounded-2xl border border-white/70 bg-[#F5F7FF]/90 px-5 py-3 shadow-[0_12px_50px_rgba(24,34,85,0.08)] backdrop-blur-xl md:px-7">
+          <a href="#home" className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#294CFF] text-sm font-black text-white">B</span>
+            <span className="text-sm font-extrabold tracking-[-0.06em]">DR. BRITNEY<span className="text-[#294CFF]">.</span></span>
           </a>
-
-          <nav className="hidden items-center gap-7 text-[10px] font-semibold tracking-[0.16em] text-[#20263D]/60 lg:flex">
-            <a
-              href="#services"
-              className="transition hover:text-[#20263D]"
-            >
-              SERVICES
-            </a>
-
-            <a
-              href="#doctor"
-              className="transition hover:text-[#20263D]"
-            >
-              DOCTOR
-            </a>
-                        <a
-              href="#reviews"
-              className="transition hover:text-[#20263D]"
-            >
-              REVIEWS
-            </a>
-
-            <a
-              href="#faq"
-              className="transition hover:text-[#20263D]"
-            >
-              FAQ
-            </a>
+          <nav className="hidden items-center gap-8 text-[11px] font-bold text-[#62677D] lg:flex">
+            <a href="#services" className="transition hover:text-[#294CFF]">Treatments</a>
+            <a href="#doctor" className="transition hover:text-[#294CFF]">Your Dentist</a>
+            <a href="#reviews" className="transition hover:text-[#294CFF]">Patient Stories</a>
+            <a href="#faq" className="transition hover:text-[#294CFF]">FAQs</a>
           </nav>
-
-          <button
-            onClick={scrollToBooking}
-            className="rounded-full bg-[#20263D] px-5 py-3 text-[10px] font-semibold tracking-[0.16em] text-white transition hover:bg-[#343D5B]"
-          >
-            BOOK APPOINTMENT
+          <button onClick={scrollToBooking} className="rounded-xl bg-[#294CFF] px-4 py-3 text-[10px] font-extrabold text-white shadow-lg shadow-[#294CFF]/20 transition hover:-translate-y-0.5 hover:bg-[#1838E8] md:px-6">
+            BOOK A VISIT <span className="ml-2">↗</span>
           </button>
         </div>
       </header>
 
       {/* HERO */}
-      <section
-        ref={heroRef}
-        id="home"
-        className="relative flex min-h-screen items-end overflow-hidden bg-[#20263D]"
-      >
-        <motion.div
-          style={{
-            y: imageY,
-            scale: imageScale,
-          }}
-          className="absolute inset-0"
-        >
-          <img
-            src="https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=2200&q=90"
-            alt="Modern dental clinic"
-            className="h-full w-full object-cover object-center opacity-75"
-          />
-
-          <div className="absolute inset-0 bg-[#171C30]/35" />
-
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0C1020] via-[#20263D]/10 to-transparent" />
-        </motion.div>
-
-        <div className="absolute -right-32 top-24 h-96 w-96 rounded-full bg-[#D7B77E]/20 blur-[120px]" />
-
-        <motion.div
-          style={{ opacity: heroOpacity }}
-          className="relative z-10 mx-auto w-full max-w-[1450px] px-5 pb-12 pt-40 md:px-10 md:pb-16"
-        >
-          <div className="mb-7 flex items-center gap-3 text-[10px] font-semibold tracking-[0.25em] text-white/60">
-            <span className="h-px w-10 bg-[#E5C895]" />
-            ADVANCED DENTAL CARE
-          </div>
-
-          <h1 className="max-w-[1200px] text-[17vw] font-medium leading-[0.79] tracking-[-0.085em] text-white md:text-[10vw]">
-            <motion.span
-              initial={{ opacity: 0, y: 80 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9 }}
-              className="block"
-            >
-              YOUR
-            </motion.span>
-
-            <motion.span
-              initial={{ opacity: 0, y: 90 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.9,
-                delay: 0.12,
-              }}
-              className="block text-[#E5C895]"
-            >
-              SMILE.
-            </motion.span>
-
-            <motion.span
-              initial={{ opacity: 0, y: 100 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.9,
-                delay: 0.24,
-              }}
-              className="block"
-            >
-              PERFECTED
-              <span className="text-[#E5C895]">.</span>
-            </motion.span>
-          </h1>
-
-          <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-            <p className="max-w-md text-sm leading-6 text-white/60 md:text-base">
-              Modern dentistry with a personal approach. Designed around your
-              health, your comfort and the smile you want to show the world.
-            </p>
-
-            <div className="flex flex-wrap gap-3">
-              <button
-                onClick={scrollToBooking}
-                className="rounded-full bg-[#E5C895] px-7 py-4 text-[10px] font-bold tracking-[0.18em] text-[#20263D] transition hover:bg-white"
-              >
-                BOOK YOUR VISIT
-              </button>
-
-              <a
-                href="#services"
-                className="rounded-full border border-white/30 px-7 py-4 text-[10px] font-bold tracking-[0.18em] text-white transition hover:bg-white hover:text-[#20263D]"
-              >
-                EXPLORE SERVICES
-              </a>
+      <section ref={heroRef} id="home" className="relative isolate overflow-hidden px-4 pb-12 pt-28 md:px-8 md:pb-20 md:pt-32">
+        <div className="pointer-events-none absolute -right-40 top-10 h-[550px] w-[550px] rounded-full bg-[#C9D2FF] blur-[2px]" />
+        <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-[#DDF5B7] blur-[2px]" />
+        <div className="relative mx-auto grid max-w-[1380px] items-center gap-10 lg:grid-cols-[1.03fr_.97fr] lg:gap-8">
+          <motion.div style={{ opacity: heroOpacity }} className="relative z-10 py-8 md:py-14">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#DCE1F8] bg-white/80 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#294CFF]">
+              <span className="h-2 w-2 rounded-full bg-[#9BCB4A]" /> Modern dental care, made personal
             </div>
-          </div>
-        </motion.div>
+            <h1 className="max-w-[760px] text-[17vw] font-black leading-[.83] tracking-[-.095em] sm:text-[14vw] lg:text-[7.7rem]">
+              A BETTER
+              <br />
+              <span className="text-[#294CFF]">SMILE</span>
+              <span className="text-[#A7D957]">.</span>
+              <br />
+              STARTS HERE
+            </h1>
+            <p className="mt-8 max-w-lg text-sm leading-7 text-[#62677D] md:text-base">
+              Thoughtful dentistry, modern techniques and a calm experience designed around you. Feel confident at every step of your smile journey.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <button onClick={scrollToBooking} className="rounded-xl bg-[#294CFF] px-7 py-4 text-xs font-extrabold text-white shadow-xl shadow-[#294CFF]/20 transition hover:-translate-y-1 hover:bg-[#1838E8]">Schedule your visit ↗</button>
+              <a href="#services" className="rounded-xl border border-[#D7DDF5] bg-white px-7 py-4 text-xs font-extrabold text-[#252A43] transition hover:border-[#294CFF] hover:text-[#294CFF]">Explore treatments</a>
+            </div>
+            <div className="mt-12 flex flex-wrap items-center gap-6 border-t border-[#DDE2F5] pt-7">
+              <div><div className="text-2xl font-black tracking-tight">4.9<span className="text-[#294CFF]">/5</span></div><div className="mt-1 text-[9px] font-bold uppercase tracking-[.14em] text-[#8B90A4]">Patient rating</div></div>
+              <div className="h-10 w-px bg-[#DDE2F5]" />
+              <div><div className="text-2xl font-black tracking-tight">12<span className="text-[#294CFF]">+</span></div><div className="mt-1 text-[9px] font-bold uppercase tracking-[.14em] text-[#8B90A4]">Years experience</div></div>
+              <div className="h-10 w-px bg-[#DDE2F5]" />
+              <div><div className="text-2xl font-black tracking-tight">2.5K<span className="text-[#294CFF]">+</span></div><div className="mt-1 text-[9px] font-bold uppercase tracking-[.14em] text-[#8B90A4]">Smiles cared for</div></div>
+            </div>
+          </motion.div>
 
-        <div className="absolute bottom-8 right-8 hidden text-[9px] tracking-[0.25em] text-white/40 md:block">
-          SCROLL TO DISCOVER ↓
+          <div className="relative mx-auto w-full max-w-[620px] lg:ml-auto">
+            <motion.div style={{ y: imageY, scale: imageScale }} className="relative overflow-hidden rounded-[2.2rem] bg-[#DCE3FF] shadow-[0_30px_90px_rgba(41,76,255,.18)]">
+              <img src="https://images.unsplash.com/photo-1606811971618-4486d14f3f99?auto=format&fit=crop&w=1500&q=90" alt="Modern dental clinic" className="aspect-[.92/1] w-full object-cover object-center" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#101B54]/45 via-transparent to-white/10" />
+              <div className="absolute left-5 top-5 rounded-2xl bg-white/90 px-4 py-3 shadow-lg backdrop-blur">
+                <div className="text-[9px] font-extrabold uppercase tracking-[.16em] text-[#8B90A4]">Your comfort comes first</div>
+                <div className="mt-1 text-sm font-black text-[#171A2B]">Care that feels different.</div>
+              </div>
+              <div className="absolute bottom-5 right-5 flex h-20 w-20 rotate-6 flex-col items-center justify-center rounded-2xl bg-[#B6E56A] text-center text-[#1B2A12] shadow-xl">
+                <span className="text-2xl font-black leading-none">01</span><span className="mt-1 text-[8px] font-extrabold uppercase tracking-wider">Smile first</span>
+              </div>
+            </motion.div>
+            <div className="absolute -bottom-5 -left-5 -z-10 h-36 w-36 rounded-[2rem] border-[12px] border-[#DCE3FF]" />
+          </div>
+        </div>
+      </section>
+
+      {/* TRUST STRIP */}
+      <section className="border-y border-[#E2E6F5] bg-white py-5">
+        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-center gap-x-10 gap-y-3 px-5 text-center text-[10px] font-extrabold uppercase tracking-[.16em] text-[#7D8399] md:justify-between">
+          <span>✦ Patient-first approach</span><span>✦ Modern techniques</span><span>✦ Clear treatment plans</span><span>✦ Comfortable visits</span>
         </div>
       </section>
 
       {/* INTRO */}
-      <section className="bg-[#FAF7F1] py-24 md:py-36">
-        <div className="mx-auto max-w-[1450px] px-5 md:px-10">
-          <div className="grid gap-14 md:grid-cols-2 md:items-end">
-            <Reveal>
-              <p className="mb-6 text-[10px] font-bold tracking-[0.25em] text-[#20263D]/40">
-                DENTISTRY, REIMAGINED
-              </p>
-
-              <h2 className="max-w-3xl text-[12vw] font-medium leading-[0.82] tracking-[-0.075em] md:text-[8vw]">
-                HEALTHY
-                <br />
-                LOOKS
-                <br />
-                <span className="text-[#B88A52]">
-                  GOOD.
-                </span>
-              </h2>
-            </Reveal>
-
-            <Reveal delay={0.15}>
-              <div className="max-w-lg md:pb-3">
-                <p className="text-xl leading-7 text-[#20263D]/70 md:text-2xl">
-                  Dentistry should feel calm, precise and human.
-                </p>
-
-                <p className="mt-7 text-sm leading-6 text-[#20263D]/45">
-                  From routine care to complete smile transformations, every
-                  treatment is planned with attention to detail and your
-                  individual needs.
-                </p>
-
-                <div className="mt-8 flex items-center gap-3 text-[10px] font-bold tracking-[0.2em]">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#20263D] text-white">
-                    +
-                  </span>
-                  PATIENT-FIRST CARE
-                </div>
-              </div>
-            </Reveal>
-          </div>
+      <section className="px-4 py-20 md:px-8 md:py-32">
+        <div className="mx-auto grid max-w-[1380px] gap-12 lg:grid-cols-[.9fr_1.1fr] lg:items-end">
+          <Reveal>
+            <p className="mb-5 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#294CFF]">A fresh approach to dentistry</p>
+            <h2 className="text-[13vw] font-black leading-[.86] tracking-[-.09em] sm:text-[10vw] lg:text-[7rem]">MORE THAN<br /><span className="text-[#294CFF]">A SMILE.</span></h2>
+          </Reveal>
+          <Reveal delay={0.12}>
+            <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
+              <p className="max-w-xl text-lg leading-8 text-[#62677D]">We believe great dental care starts with listening. Every visit is built around your needs, with clear guidance and a plan that makes you feel informed and comfortable.</p>
+              <a href="#doctor" className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#DDF5B7] text-2xl font-bold text-[#294CFF] transition hover:rotate-12">↘</a>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* SERVICES */}
-      <section
-        id="services"
-        className="bg-[#EEE6D9] py-24 md:py-36"
-      >
-        <div className="mx-auto max-w-[1450px] px-5 md:px-10">
+      <section id="services" className="bg-[#E9EDFF] px-4 py-20 md:px-8 md:py-32">
+        <div className="mx-auto max-w-[1380px]">
           <Reveal>
-            <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
-              <div>
-                <p className="mb-5 text-[10px] font-bold tracking-[0.25em] text-[#20263D]/40">
-                  WHAT WE OFFER
-                </p>
-
-                <h2 className="text-[13vw] font-medium leading-[0.8] tracking-[-0.08em] md:text-[8vw]">
-                  OUR
-                  <br />
-                  SERVICES
-                  <span className="text-[#B88A52]">.</span>
-                </h2>
-              </div>
-
-              <p className="max-w-sm text-sm leading-6 text-[#20263D]/50">
-                Modern treatments, advanced technology and a calm environment
-                designed around you.
-              </p>
+            <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#294CFF]">What we can do for you</p><h2 className="text-[13vw] font-black leading-[.85] tracking-[-.09em] sm:text-[9vw] lg:text-[6.5rem]">OUR TREATMENTS<span className="text-[#A7D957]">.</span></h2></div>
+              <p className="max-w-sm text-sm leading-7 text-[#737A93]">Explore our dental services and find the care that fits your goals.</p>
             </div>
           </Reveal>
-
-          <div className="border-t border-[#20263D]/15">
-            {services.length === 0 ? (
-              <div className="py-12 text-sm text-[#20263D]/50">
-                Loading services...
-              </div>
-            ) : (
-              services.map((service, index) => (
-                <Reveal
-                  key={service.id}
-                  delay={index * 0.06}
-                >
-                  <motion.div
-                    whileHover={{ x: 8 }}
-                    className="group grid gap-6 border-b border-[#20263D]/15 py-9 md:grid-cols-[90px_90px_1fr_40px] md:items-center md:py-12"
-                  >
-                    <span className="text-[10px] font-bold tracking-[0.2em] text-[#B88A52]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#20263D]/15 text-xl transition group-hover:border-[#20263D] group-hover:bg-[#20263D] group-hover:text-white">
-                      {index === 0
-                        ? "✦"
-                        : index === 1
-                        ? "◌"
-                        : index === 2
-                        ? "＋"
-                        : index === 3
-                        ? "⌁"
-                        : "✧"}
-                    </span>
-
-                    <div>
-                      <h3 className="text-2xl font-medium tracking-[-0.04em] md:text-4xl">
-                        {service.name}
-                      </h3>
-
-                      <p className="mt-3 max-w-xl text-sm leading-6 text-[#20263D]/45">
-                        {service.description ||
-                          "Professional dental care designed around your individual needs."}
-                      </p>
-
-                      {service.duration ? (
-                        <p className="mt-2 text-[9px] font-semibold tracking-[0.15em] text-[#20263D]/35">
-                          {service.duration} MINUTES
-                        </p>
-                      ) : null}
-                    </div>
-
-                    <span className="text-2xl text-[#20263D]/30 transition group-hover:text-[#20263D]">
-                      ↗
-                    </span>
-                  </motion.div>
+          {services.length === 0 ? (
+            <div className="rounded-3xl border border-[#D7DDF5] bg-white p-10 text-center text-sm text-[#7D8399]">Loading services...</div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {services.map((service, index) => (
+                <Reveal key={service.id} delay={index * 0.05}>
+                  <motion.article whileHover={{ y: -7 }} className="group flex h-full min-h-[270px] flex-col rounded-[1.7rem] border border-white bg-white p-6 shadow-[0_12px_35px_rgba(35,55,140,.05)] transition hover:shadow-[0_24px_55px_rgba(35,55,140,.12)] md:p-8">
+                    <div className="flex items-start justify-between"><span className={`flex h-12 w-12 items-center justify-center rounded-2xl text-xl font-black ${index % 3 === 0 ? "bg-[#DDF5B7] text-[#35551B]" : index % 3 === 1 ? "bg-[#DCE3FF] text-[#294CFF]" : "bg-[#FFE3DC] text-[#D66D54]"}`}>{["✦", "＋", "◌", "✧", "⌁"][index % 5]}</span><span className="text-xs font-black text-[#C2C7D8]">{String(index + 1).padStart(2, "0")}</span></div>
+                    <div className="mt-8 flex-1"><h3 className="text-2xl font-black tracking-[-.05em] text-[#171A2B]">{service.name}</h3><p className="mt-3 text-sm leading-6 text-[#81869A]">{service.description || "Professional dental care tailored to your individual needs."}</p></div>
+                    <div className="mt-7 flex items-center justify-between border-t border-[#EDF0FA] pt-5"><span className="text-[10px] font-bold uppercase tracking-[.13em] text-[#9A9FB0]">{service.duration ? `${service.duration} MIN` : "PERSONALIZED CARE"}</span><button type="button" onClick={scrollToBooking} className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#294CFF] text-lg text-white transition group-hover:rotate-[-35deg]">↗</button></div>
+                  </motion.article>
                 </Reveal>
-              ))
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
       {/* DOCTOR */}
-      <section
-        id="doctor"
-        className="bg-[#20263D] text-white"
-      >
-        <div className="mx-auto grid max-w-[1450px] gap-14 px-5 py-24 md:grid-cols-2 md:px-10 md:py-36">
+      <section id="doctor" className="px-4 py-20 md:px-8 md:py-32">
+        <div className="mx-auto grid max-w-[1380px] gap-8 lg:grid-cols-[.95fr_1.05fr]">
           <Reveal>
-            <div className="relative overflow-hidden rounded-[2rem]">
-              <img
-                src="https://images.unsplash.com/photo-1550831107-1553da8c8464?auto=format&fit=crop&w=1200&q=90"
-                alt="Dr. Britney"
-                className="aspect-[4/5] w-full object-cover"
-              />
-
-              <div className="absolute bottom-5 left-5 rounded-full bg-white/90 px-5 py-3 text-[9px] font-bold tracking-[0.18em] text-[#20263D] backdrop-blur">
-                DR. BRITNEY
-              </div>
+            <div className="relative overflow-hidden rounded-[2rem] bg-[#DCE3FF]">
+              <img src="https://images.unsplash.com/photo-1550831107-1553da8c8464?auto=format&fit=crop&w=1200&q=90" alt="Dr. Britney" className="aspect-[4/4.3] w-full object-cover" />
+              <div className="absolute bottom-5 left-5 rounded-2xl bg-white px-5 py-4 shadow-xl"><div className="text-[9px] font-extrabold uppercase tracking-[.15em] text-[#8B90A4]">Meet your dentist</div><div className="mt-1 text-lg font-black">Dr. Britney</div></div>
             </div>
           </Reveal>
-
-          <Reveal delay={0.15}>
-            <div className="flex h-full flex-col justify-center">
-              <p className="mb-6 text-[10px] font-bold tracking-[0.25em] text-white/40">
-                MEET YOUR DENTIST
-              </p>
-
-              <h2 className="text-[14vw] font-medium leading-[0.8] tracking-[-0.08em] md:text-[8vw]">
-                CARE
-                <br />
-                WITH
-                <br />
-                <span className="text-[#E5C895]">
-                  PURPOSE.
-                </span>
-              </h2>
-
-              <p className="mt-10 max-w-xl text-base leading-7 text-white/55">
-                Dr. Britney combines modern cosmetic dentistry with a
-                conservative, patient-first philosophy. Every treatment begins
-                with listening, understanding and creating a plan that feels
-                right for you.
-              </p>
-
-              <div className="mt-10 grid grid-cols-2 gap-8 border-t border-white/15 pt-8">
-                <div>
-                  <div className="text-3xl font-medium">
-                    12+
-                  </div>
-
-                  <div className="mt-2 text-[9px] tracking-[0.18em] text-white/35">
-                    YEARS EXPERIENCE
-                  </div>
-                </div>
-
-                <div>
-                  <div className="text-3xl font-medium">
-                    4.9/5
-                  </div>
-
-                  <div className="mt-2 text-[9px] tracking-[0.18em] text-white/35">
-                    PATIENT RATING
-                  </div>
-                </div>
+          <Reveal delay={0.12}>
+            <div className="flex h-full flex-col justify-center rounded-[2rem] bg-[#171A2B] p-8 text-white md:p-12 lg:p-16">
+              <span className="mb-6 inline-flex w-fit rounded-full bg-white/10 px-4 py-2 text-[9px] font-extrabold uppercase tracking-[.17em] text-[#B6E56A]">The person behind your care</span>
+              <h2 className="text-[12vw] font-black leading-[.86] tracking-[-.09em] sm:text-[8vw] lg:text-[5.8rem]">CARE WITH<br /><span className="text-[#B6E56A]">CONFIDENCE.</span></h2>
+              <p className="mt-8 max-w-xl text-sm leading-7 text-white/60 md:text-base">Dr. Britney combines modern cosmetic dentistry with a conservative, patient-first philosophy. Every treatment begins with listening, understanding and creating a plan that feels right for you.</p>
+              <div className="mt-10 grid grid-cols-2 gap-4">
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-5"><div className="text-3xl font-black text-[#B6E56A]">12+</div><div className="mt-2 text-[9px] font-bold uppercase tracking-[.14em] text-white/45">Years experience</div></div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-5"><div className="text-3xl font-black text-[#B6E56A]">4.9/5</div><div className="mt-2 text-[9px] font-bold uppercase tracking-[.14em] text-white/45">Patient rating</div></div>
               </div>
             </div>
           </Reveal>
         </div>
       </section>
-            {/* BEFORE / AFTER */}
-      <section className="bg-[#FAF7F1] py-24 md:py-36">
-        <div className="mx-auto max-w-[1450px] px-5 md:px-10">
+
+      {/* SMILE GALLERY */}
+      <section className="bg-[#DDF5B7] px-4 py-20 md:px-8 md:py-28">
+        <div className="mx-auto grid max-w-[1380px] gap-10 lg:grid-cols-[.75fr_1.25fr] lg:items-center">
+          <Reveal><p className="mb-5 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#476C25]">The little details matter</p><h2 className="text-[13vw] font-black leading-[.85] tracking-[-.09em] sm:text-[9vw] lg:text-[6rem]">NATURAL.<br />HEALTHY.<br /><span className="text-[#294CFF]">YOU.</span></h2><p className="mt-7 max-w-sm text-sm leading-7 text-[#536B3B]">A confident smile starts with care that respects your individual features and goals.</p></Reveal>
+          <Reveal delay={0.1}><div className="grid grid-cols-2 gap-3"><div className="overflow-hidden rounded-[1.7rem] bg-white"><img src="https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=900&q=90" alt="Dental smile detail" className="aspect-[.86/1] w-full object-cover" /><div className="p-4 text-[9px] font-extrabold uppercase tracking-[.16em] text-[#747B62]">Thoughtful treatment</div></div><div className="mt-10 overflow-hidden rounded-[1.7rem] bg-white"><img src="https://images.unsplash.com/photo-1606265752439-1f18756aa2b1?auto=format&fit=crop&w=900&q=90" alt="Healthy smile" className="aspect-[.86/1] w-full object-cover" /><div className="p-4 text-[9px] font-extrabold uppercase tracking-[.16em] text-[#747B62]">Confidence in every smile</div></div></div></Reveal>
+        </div>
+      </section>
+            {/* BOOKING */}
+      <section ref={bookingRef} id="booking" className="bg-[#171A2B] px-4 py-20 text-white md:px-8 md:py-32">
+        <div className="mx-auto grid max-w-[1380px] gap-10 xl:grid-cols-[.78fr_1.22fr]">
           <Reveal>
-            <div className="mb-16">
-              <p className="mb-5 text-[10px] font-bold tracking-[0.25em] text-[#20263D]/40">
-                TRANSFORMATIONS
-              </p>
-
-              <h2 className="text-[13vw] font-medium leading-[0.8] tracking-[-0.08em] md:text-[8vw]">
-                SUBTLE.
-                <br />
-                NATURAL.
-                <br />
-                <span className="text-[#B88A52]">
-                  YOU.
-                </span>
-              </h2>
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.15}>
-            <div className="grid gap-3 md:grid-cols-2">
-              <div className="relative overflow-hidden rounded-[1.5rem]">
-                <img
-                  src="https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=1200&q=90"
-                  alt="Dental smile result"
-                  className="aspect-[4/3] w-full object-cover"
-                />
-
-                <div className="absolute bottom-5 left-5 rounded-full bg-white/90 px-4 py-3 text-[9px] font-bold tracking-[0.18em] backdrop-blur">
-                  BEFORE
-                </div>
-              </div>
-
-              <div className="relative overflow-hidden rounded-[1.5rem]">
-                <img
-                  src="https://images.unsplash.com/photo-1606265752439-1f18756aa2b1?auto=format&fit=crop&w=1200&q=90"
-                  alt="Beautiful smile"
-                  className="aspect-[4/3] w-full object-cover"
-                />
-
-                <div className="absolute bottom-5 left-5 rounded-full bg-[#20263D] px-4 py-3 text-[9px] font-bold tracking-[0.18em] text-white">
-                  AFTER
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* STATS */}
-      <section className="bg-[#E8D2AD] py-20 md:py-28">
-        <div
-          ref={statsRef}
-          className="mx-auto grid max-w-[1450px] gap-10 px-5 md:grid-cols-4 md:px-10"
-        >
-          <Counter
-            number="2.5K+"
-            label="SMILES CREATED"
-          />
-
-          <Counter
-            number="12+"
-            label="YEARS EXPERIENCE"
-          />
-
-          <Counter
-            number="98%"
-            label="PATIENT SATISFACTION"
-          />
-
-          <Counter
-            number="4.9"
-            label="AVERAGE RATING"
-          />
-        </div>
-      </section>
-
-      {/* BOOKING */}
-      <section
-        ref={bookingRef}
-        id="booking"
-        className="bg-[#20263D] py-24 text-white md:py-36"
-      >
-        <div className="mx-auto max-w-[1450px] px-5 md:px-10">
-          <div className="grid gap-16 lg:grid-cols-[.85fr_1.15fr]">
-
-            <Reveal>
-              <div>
-                <p className="mb-6 text-[10px] font-bold tracking-[0.25em] text-white/40">
-                  TAKE THE FIRST STEP
-                </p>
-
-                <h2 className="text-[14vw] font-medium leading-[0.8] tracking-[-0.08em] md:text-[8vw]">
-                  BOOK
-                  <br />
-                  YOUR
-                  <br />
-                  <span className="text-[#E5C895]">
-                    VISIT.
-                  </span>
-                </h2>
-
-                <p className="mt-10 max-w-md text-sm leading-6 text-white/45">
-                  Tell us what you&apos;re looking for and choose a convenient
-                  time. Our team will confirm your appointment.
-                </p>
-
-                <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-5">
-                  <p className="text-[9px] font-bold tracking-[0.2em] text-white/35">
-                    CLINIC HOURS
-                  </p>
-
-                  {workingHoursLoading ? (
-                    <p className="mt-4 text-sm text-white/45">
-                      Loading clinic hours...
-                    </p>
-                  ) : workingHours.length === 0 ? (
-                    <p className="mt-4 text-sm text-red-300">
-                      Working hours are not available.
-                    </p>
-                  ) : (
-                    <div className="mt-4 space-y-2">
-                      {workingHours.map((day) => (
-                        <div
-                          key={day.id}
-                          className="flex items-center justify-between gap-4 text-xs"
-                        >
-                          <span className="text-white/65">
-                            {day.day_name}
-                          </span>
-
-                          {day.is_open ? (
-                            <span className="text-[#E5C895]">
-                              {formatTime(day.start_time)}{" "}
-                              –{" "}
-                              {formatTime(day.end_time)}
-                            </span>
-                          ) : (
-                            <span className="text-white/30">
-                              Closed
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal delay={0.15}>
-              <form
-                onSubmit={handleBooking}
-                className="rounded-[2rem] border border-[#B88A52]/20 bg-white p-6 text-[#20263D] shadow-2xl shadow-[#20263D]/10 md:p-10"
-              >
-                {!submitted ? (
-                  <>
-                    <div className="mb-8">
-                      <p className="text-[9px] font-bold tracking-[0.2em] text-[#20263D]/40">
-                        APPOINTMENT REQUEST
-                      </p>
-
-                      <h3 className="mt-2 text-3xl font-medium tracking-[-0.05em]">
-                        Let&apos;s find a time.
-                      </h3>
-                    </div>
-
-                    <div className="grid gap-5">
-
-                      {/* FULL NAME - FIXED */}
-                      <div>
-                        <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
-                          FULL NAME
-                        </label>
-
-                        <input
-                          required
-                          type="text"
-                          maxLength={100}
-                          placeholder="Your full name"
-                          value={patientName}
-                          onChange={(e) => {
-                            setPatientName(e.target.value);
-                            setBookingError("");
-                          }}
-                          className="w-full rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm outline-none transition focus:border-[#B88A52]"
-                        />
-                      </div>
-
-                      {/* PHONE + EMAIL */}
-                      <div className="grid gap-5 md:grid-cols-2">
-
-                        <div>
-                          <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
-                            PHONE
-                          </label>
-
-                          <input
-                            required
-                            type="tel"
-                            maxLength={30}
-                            placeholder="+20 1XX XXX XXXX"
-                            value={patientPhone}
-                            onChange={(e) => {
-                              setPatientPhone(e.target.value);
-                              setBookingError("");
-                            }}
-                            className="w-full rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm outline-none transition focus:border-[#B88A52]"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
-                            EMAIL
-                          </label>
-
-                          <input
-                            type="email"
-                            maxLength={150}
-                            placeholder="you@email.com"
-                            value={patientEmail}
-                            onChange={(e) => {
-                              setPatientEmail(e.target.value);
-                              setBookingError("");
-                            }}
-                            className="w-full rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm outline-none transition focus:border-[#B88A52]"
-                          />
-                        </div>
-
-                      </div>
-
-                      {/* SERVICE */}
-                      <div>
-                        <label className="mb-3 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
-                          SELECT SERVICE
-                        </label>
-
-                        {services.length === 0 ? (
-                          <div className="rounded-xl bg-[#FAF7F1] px-4 py-4 text-sm text-[#20263D]/40">
-                            Loading services...
-                          </div>
-                        ) : (
-                          <div className="grid grid-cols-2 gap-2">
-                            {services.map((service) => (
-                              <button
-                                key={service.id}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedServiceId(service.id);
-                                  setBookingError("");
-                                }}
-                                className={`rounded-xl border px-3 py-3 text-left text-xs transition ${
-                                  selectedServiceId === service.id
-                                    ? "border-[#20263D] bg-[#20263D] text-white"
-                                    : "border-[#20263D]/10 bg-[#FAF7F1] hover:border-[#20263D]/30"
-                                }`}
-                              >
-                                {service.name}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* DATE + TIME */}
-                      <div className="grid gap-5 md:grid-cols-2">
-
-                        {/* DATE */}
-                        <div>
-                          <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
-                            PREFERRED DATE
-                          </label>
-
-                          <input
-                            required
-                            type="date"
-                            min={todayString}
-                            value={selectedDate}
-                            onChange={(e) => {
-                              setSelectedDate(e.target.value);
-                              setSelectedTime("");
-                              setBookingError("");
-                              setAvailabilityError("");
-                            }}
-                            className="w-full rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm outline-none focus:border-[#B88A52]"
-                          />
-
-                          {selectedDate &&
-                            !selectedDateIsWorkingDay && (
-                              <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">
-                                The clinic is closed on this day. Please
-                                choose another date.
-                              </p>
-                            )}
-                        </div>
-
-                        {/* TIME */}
-                        <div>
-                          <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
-                            AVAILABLE TIME
-                          </label>
-
-                          <select
-                            required
-                            value={selectedTime}
-                            disabled={
-                              !selectedDate ||
-                              !selectedDateIsWorkingDay ||
-                              loadingTimes ||
-                              Boolean(availabilityError) ||
-                              availableTimesForDate.length === 0
-                            }
-                            onChange={(e) => {
-                              setSelectedTime(e.target.value);
-                              setBookingError("");
-                            }}
-                            className="w-full rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm outline-none focus:border-[#B88A52] disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <option value="">
-                              {workingHoursLoading
-                                ? "Loading clinic hours..."
-                                : loadingTimes
-                                ? "Checking availability..."
-                                : availabilityError
-                                ? "Availability unavailable"
-                                : !selectedDate
-                                ? "Choose date first"
-                                : !selectedDateIsWorkingDay
-                                ? "Clinic closed"
-                                : availableTimesForDate.length === 0
-                                ? "No times available"
-                                : "Choose time"}
-                            </option>
-
-                            {availableTimesForDate.map((time) => (
-                              <option key={time} value={time}>
-                                {formatTime(time)}
-                              </option>
-                            ))}
-                          </select>
-
-                          {selectedDate &&
-                            selectedDateIsWorkingDay &&
-                            !loadingTimes &&
-                            !availabilityError &&
-                            availableTimesForDate.length === 0 && (
-                              <p className="mt-2 rounded-lg bg-yellow-50 px-3 py-2 text-xs text-yellow-700">
-                                All appointments are booked for this day.
-                                Please choose another date.
-                              </p>
-                            )}
-                        </div>
-
-                      </div>
-
-                      {/* AVAILABLE TIMES MESSAGE */}
-                      {selectedDate &&
-                        selectedDateIsWorkingDay &&
-                        !loadingTimes &&
-                        !availabilityError &&
-                        availableTimesForDate.length > 0 && (
-                          <div className="rounded-xl bg-[#EEE6D9] px-4 py-3 text-xs text-[#20263D]/60">
-                            {availableTimesForDate.length} appointment{" "}
-                            {availableTimesForDate.length === 1
-                              ? "time"
-                              : "times"}{" "}
-                            available for this day.
-                          </div>
-                        )}
-
-                      {/* AVAILABILITY ERROR */}
-                      {availabilityError && (
-                        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-                          {availabilityError}
-                        </p>
-                      )}
-
-                      {/* BOOKING ERROR */}
-                      {bookingError && (
-                        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-                          {bookingError}
-                        </p>
-                      )}
-
-                      {/* SUBMIT */}
-                      <button
-                        type="submit"
-                        disabled={
-                          bookingLoading ||
-                          services.length === 0 ||
-                          workingHoursLoading ||
-                          Boolean(availabilityError) ||
-                          !selectedServiceId ||
-                          !selectedDate ||
-                          !selectedTime ||
-                          !selectedDateIsWorkingDay ||
-                          loadingTimes
-                        }
-                        className="mt-3 rounded-full bg-[#20263D] px-7 py-5 text-[10px] font-bold tracking-[0.2em] text-white transition hover:bg-[#343D5B] disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        {bookingLoading
-                          ? "SENDING REQUEST..."
-                          : "REQUEST APPOINTMENT →"}
-                      </button>
-
-                    </div>
-                  </>
-                ) : (
-                  <motion.div
-                    initial={{
-                      opacity: 0,
-                      scale: 0.95,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                    }}
-                    className="flex min-h-[500px] flex-col items-center justify-center text-center"
-                  >
-                    <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#E8D2AD] text-3xl">
-                      ✓
-                    </div>
-
-                    <h3 className="mt-7 text-4xl font-medium tracking-[-0.05em]">
-                      REQUEST RECEIVED.
-                    </h3>
-
-                    <p className="mt-5 max-w-md text-sm leading-6 text-[#20263D]/50">
-                      Thank you. Your appointment request has been received.
-                      Our team will contact you shortly to confirm your
-                      appointment.
-                    </p>
-
-                    <div className="mt-6 rounded-xl bg-[#FAF7F1] px-5 py-4 text-left text-xs text-[#20263D]/60">
-                      <p>
-                        <strong>Service:</strong>{" "}
-                        {
-                          services.find(
-                            (service) =>
-                              service.id === selectedServiceId
-                          )?.name
-                        }
-                      </p>
-
-                      <p className="mt-1">
-                        <strong>Date:</strong>{" "}
-                        {selectedDate}
-                      </p>
-
-                      <p className="mt-1">
-                        <strong>Time:</strong>{" "}
-                        {selectedTime
-                          ? formatTime(selectedTime)
-                          : ""}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSubmitted(false);
-                        setSelectedDate("");
-                        setSelectedTime("");
-                        setPatientName("");
-                        setPatientPhone("");
-                        setPatientEmail("");
-                        setBookingError("");
-                        setAvailabilityError("");
-                        setBookedTimes([]);
-                      }}
-                      className="mt-8 rounded-full border border-[#20263D]/15 px-6 py-3 text-[10px] font-bold tracking-[0.15em] transition hover:bg-[#20263D] hover:text-white"
-                    >
-                      BOOK ANOTHER VISIT
-                    </button>
-                  </motion.div>
-                )}
-              </form>
-            </Reveal>
-
-          </div>
-        </div>
-      </section>
-            {/* REVIEWS */}
-      <section
-        id="reviews"
-        className="bg-[#FAF7F1] py-24 md:py-36"
-      >
-        <div className="mx-auto max-w-[1450px] px-5 md:px-10">
-
-          <Reveal>
-            <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
-              <div>
-                <p className="mb-5 text-[10px] font-bold tracking-[0.25em] text-[#20263D]/40">
-                  PATIENT STORIES
-                </p>
-
-                <h2 className="text-[13vw] font-medium leading-[0.8] tracking-[-0.08em] md:text-[8vw]">
-                  YOUR
-                  <br />
-                  <span className="text-[#B88A52]">
-                    VOICE.
-                  </span>
-                </h2>
-              </div>
-
-              <div className="text-right">
-                <div className="text-4xl">
-                  ★★★★★
-                </div>
-
-                <p className="mt-2 text-[9px] font-bold tracking-[0.18em] text-[#20263D]/40">
-                  YOUR EXPERIENCE MATTERS
-                </p>
+            <div className="xl:sticky xl:top-28">
+              <p className="mb-5 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#B6E56A]">Start your smile journey</p>
+              <h2 className="text-[14vw] font-black leading-[.82] tracking-[-.09em] sm:text-[10vw] lg:text-[6.8rem]">LET'S<br />BOOK<br /><span className="text-[#B6E56A]">YOU IN.</span></h2>
+              <p className="mt-7 max-w-md text-sm leading-7 text-white/55">Choose your treatment, select a date and find a time that works for you. Our team will contact you to confirm your request.</p>
+              <div className="mt-9 rounded-[1.5rem] border border-white/10 bg-white/[.06] p-6">
+                <div className="mb-4 flex items-center justify-between"><span className="text-[10px] font-extrabold uppercase tracking-[.16em] text-white/50">Clinic hours</span><span className="h-2 w-2 rounded-full bg-[#B6E56A]" /></div>
+                {workingHoursLoading ? <p className="text-sm text-white/45">Loading clinic hours...</p> : workingHours.length === 0 ? <p className="text-sm text-red-300">Working hours are not available.</p> : <div className="space-y-3">{workingHours.map((day) => <div key={day.id} className="flex items-center justify-between gap-3 border-b border-white/10 pb-2 text-xs last:border-0"><span className="text-white/65">{day.day_name}</span>{day.is_open ? <span className="font-semibold text-[#B6E56A]">{formatTime(day.start_time)} – {formatTime(day.end_time)}</span> : <span className="text-white/30">Closed</span>}</div>)}</div>}
               </div>
             </div>
           </Reveal>
 
-          {/* APPROVED REVIEWS */}
-          <Reveal delay={0.05}>
-            {reviewsLoading ? (
-              <div className="mb-10 rounded-[2rem] bg-[#EEE6D9] px-6 py-10 text-center text-sm text-[#20263D]/45">
-                Loading patient reviews...
-              </div>
-            ) : reviews.length > 0 ? (
-              <div className="mb-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {reviews.map((review, index) => (
-                  <motion.div
-                    key={review.id}
-                    initial={{
-                      opacity: 0,
-                      y: 25,
-                    }}
-                    whileInView={{
-                      opacity: 1,
-                      y: 0,
-                    }}
-                    viewport={{
-                      once: true,
-                      amount: 0.15,
-                    }}
-                    transition={{
-                      duration: 0.6,
-                      delay: index * 0.05,
-                    }}
-                    className="flex min-h-[260px] flex-col rounded-[1.5rem] border border-[#B88A52]/15 bg-[#EEE6D9] p-6 shadow-lg shadow-[#20263D]/5 md:p-7"
-                  >
-                    <div className="flex items-center justify-between gap-4">
-                      <div>
-                        <div className="text-sm font-semibold tracking-[-0.02em]">
-                          {review.patient_name}
-                        </div>
-
-                        {review.created_at ? (
-                          <div className="mt-1 text-[9px] font-semibold tracking-[0.12em] text-[#20263D]/35">
-                            {formatReviewDate(review.created_at)}
-                          </div>
-                        ) : null}
-                      </div>
-
-                      <div className="flex shrink-0 gap-0.5 text-sm text-[#20263D]">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <span
-                            key={star}
-                            className={
-                              star <= review.rating
-                                ? "opacity-100"
-                                : "opacity-15"
-                            }
-                          >
-                            ★
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="mt-7 h-px w-full bg-[#20263D]/10" />
-
-                    <p className="mt-6 flex-1 text-sm leading-6 text-[#20263D]/65">
-                      &ldquo;{review.comment}&rdquo;
-                    </p>
-
-                    <div className="mt-6 flex items-center gap-2 text-[9px] font-bold tracking-[0.16em] text-[#20263D]/30">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#20263D] text-white">
-                        ✓
-                      </span>
-
-                      VERIFIED EXPERIENCE
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            ) : (
-              <div className="mb-10 rounded-[2rem] border border-[#20263D]/10 bg-[#EEE6D9] px-6 py-12 text-center">
-                <div className="text-3xl">
-                  ★★★★★
-                </div>
-
-                <p className="mt-4 text-sm text-[#20263D]/45">
-                  No approved reviews yet.
-                </p>
-
-                <p className="mt-2 text-xs text-[#20263D]/30">
-                  Be the first patient to share your experience.
-                </p>
-              </div>
-            )}
-          </Reveal>
-
-          {/* WRITE A REVIEW */}
           <Reveal delay={0.1}>
-            <div className="grid gap-10 rounded-[2rem] border border-[#B88A52]/20 bg-[#EEE6D9] p-6 shadow-xl shadow-[#20263D]/5 md:grid-cols-[0.75fr_1.25fr] md:p-10">
-
-              <div className="flex flex-col justify-center">
-                <p className="text-[9px] font-bold tracking-[0.2em] text-[#20263D]/40">
-                  SHARE YOUR EXPERIENCE
-                </p>
-
-                <h3 className="mt-3 text-4xl font-medium tracking-[-0.05em] md:text-5xl">
-                  Write a review.
-                </h3>
-
-                <p className="mt-5 max-w-md text-sm leading-6 text-[#20263D]/50">
-                  Tell us about your experience with Dr. Britney. Your review
-                  will be checked by our team before it appears publicly.
-                </p>
-
-                <div className="mt-8 rounded-2xl border border-[#20263D]/10 bg-white/60 p-5">
-                  <p className="text-[9px] font-bold tracking-[0.18em] text-[#20263D]/40">
-                    HOW IT WORKS
-                  </p>
-
-                  <div className="mt-4 space-y-3 text-xs leading-5 text-[#20263D]/55">
-
-                    <div className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#20263D] text-[10px] text-white">
-                        1
-                      </span>
-
-                      <span>
-                        Write your review and choose your rating.
-                      </span>
-                    </div>
-
-                    <div className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#20263D] text-[10px] text-white">
-                        2
-                      </span>
-
-                      <span>
-                        Our team reviews your submission.
-                      </span>
-                    </div>
-
-                    <div className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#20263D] text-[10px] text-white">
-                        3
-                      </span>
-
-                      <span>
-                        Approved reviews appear on the website.
-                      </span>
-                    </div>
-
+            <form onSubmit={handleBooking} className="rounded-[2rem] bg-white p-5 text-[#171A2B] shadow-[0_30px_90px_rgba(0,0,0,.2)] md:p-9">
+              {!submitted ? <>
+                <div className="mb-8 flex items-start justify-between gap-4"><div><p className="text-[9px] font-extrabold uppercase tracking-[.18em] text-[#294CFF]">Appointment request</p><h3 className="mt-2 text-3xl font-black tracking-[-.06em] md:text-4xl">Let's find your time.</h3></div><span className="hidden h-12 w-12 items-center justify-center rounded-2xl bg-[#E9EDFF] text-xl text-[#294CFF] sm:flex">✦</span></div>
+                <div className="grid gap-5">
+                  <div><label className="mb-2 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Full name</label><input required type="text" maxLength={100} placeholder="Your full name" value={patientName} onChange={(e) => { setPatientName(e.target.value); setBookingError(""); }} className="w-full rounded-xl border border-[#E3E6F1] bg-[#F7F8FC] px-4 py-4 text-sm outline-none transition focus:border-[#294CFF] focus:bg-white" /></div>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div><label className="mb-2 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Phone number</label><input required type="tel" maxLength={30} placeholder="+20 1XX XXX XXXX" value={patientPhone} onChange={(e) => { setPatientPhone(e.target.value); setBookingError(""); }} className="w-full rounded-xl border border-[#E3E6F1] bg-[#F7F8FC] px-4 py-4 text-sm outline-none transition focus:border-[#294CFF] focus:bg-white" /></div>
+                    <div><label className="mb-2 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Email (optional)</label><input type="email" maxLength={150} placeholder="you@email.com" value={patientEmail} onChange={(e) => { setPatientEmail(e.target.value); setBookingError(""); }} className="w-full rounded-xl border border-[#E3E6F1] bg-[#F7F8FC] px-4 py-4 text-sm outline-none transition focus:border-[#294CFF] focus:bg-white" /></div>
                   </div>
+                  <div><label className="mb-3 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Choose a service</label>{services.length === 0 ? <div className="rounded-xl bg-[#F7F8FC] px-4 py-4 text-sm text-[#858A9D]">Loading services...</div> : <div className="grid gap-2 sm:grid-cols-2">{services.map((service) => <button key={service.id} type="button" onClick={() => { setSelectedServiceId(service.id); setBookingError(""); }} className={`rounded-xl border px-4 py-3 text-left text-xs font-bold transition ${selectedServiceId === service.id ? "border-[#294CFF] bg-[#294CFF] text-white shadow-lg shadow-[#294CFF]/15" : "border-[#E3E6F1] bg-[#F7F8FC] text-[#62677D] hover:border-[#294CFF]"}`}>{service.name}</button>)}</div>}</div>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div><label className="mb-2 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Preferred date</label><input required type="date" min={todayString} value={selectedDate} onChange={(e) => { setSelectedDate(e.target.value); setSelectedTime(""); setBookingError(""); setAvailabilityError(""); }} className="w-full rounded-xl border border-[#E3E6F1] bg-[#F7F8FC] px-4 py-4 text-sm outline-none focus:border-[#294CFF]" />{selectedDate && !selectedDateIsWorkingDay && <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">The clinic is closed on this day. Please choose another date.</p>}</div>
+                    <div><label className="mb-2 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Available time</label><select required value={selectedTime} disabled={!selectedDate || !selectedDateIsWorkingDay || loadingTimes || Boolean(availabilityError) || availableTimesForDate.length === 0} onChange={(e) => { setSelectedTime(e.target.value); setBookingError(""); }} className="w-full rounded-xl border border-[#E3E6F1] bg-[#F7F8FC] px-4 py-4 text-sm outline-none focus:border-[#294CFF] disabled:cursor-not-allowed disabled:opacity-50"><option value="">{workingHoursLoading ? "Loading clinic hours..." : loadingTimes ? "Checking availability..." : availabilityError ? "Availability unavailable" : !selectedDate ? "Choose date first" : !selectedDateIsWorkingDay ? "Clinic closed" : availableTimesForDate.length === 0 ? "No times available" : "Choose time"}</option>{availableTimesForDate.map((time) => <option key={time} value={time}>{formatTime(time)}</option>)}</select>{selectedDate && selectedDateIsWorkingDay && !loadingTimes && !availabilityError && availableTimesForDate.length === 0 && <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">All appointments are booked for this day. Please choose another date.</p>}</div>
+                  </div>
+                  {selectedDate && selectedDateIsWorkingDay && !loadingTimes && !availabilityError && availableTimesForDate.length > 0 && <div className="rounded-xl bg-[#E9EDFF] px-4 py-3 text-xs font-semibold text-[#294CFF]">{availableTimesForDate.length} appointment {availableTimesForDate.length === 1 ? "time" : "times"} available for this day.</div>}
+                  {availabilityError && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{availabilityError}</p>}
+                  {bookingError && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{bookingError}</p>}
+                  <button type="submit" disabled={bookingLoading || services.length === 0 || workingHoursLoading || Boolean(availabilityError) || !selectedServiceId || !selectedDate || !selectedTime || !selectedDateIsWorkingDay || loadingTimes} className="mt-1 flex w-full items-center justify-center gap-3 rounded-xl bg-[#294CFF] px-7 py-5 text-xs font-extrabold text-white shadow-xl shadow-[#294CFF]/20 transition hover:bg-[#1838E8] disabled:cursor-not-allowed disabled:opacity-50">{bookingLoading ? "SENDING REQUEST..." : "REQUEST APPOINTMENT"} <span>↗</span></button>
+                  <p className="text-center text-[10px] text-[#A0A4B3]">Your request will be reviewed by our clinic team.</p>
                 </div>
-              </div>
-
-              {!reviewSubmitted ? (
-                <form
-                  onSubmit={handleReviewSubmit}
-                  className="rounded-[1.5rem] bg-white p-6 md:p-8"
-                >
-                  <div className="grid gap-5">
-
-                    <div>
-                      <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
-                        YOUR NAME
-                      </label>
-
-                      <input
-                        required
-                        type="text"
-                        maxLength={80}
-                        placeholder="Your name"
-                        value={reviewName}
-                        onChange={(e) => {
-                          setReviewName(e.target.value);
-                          setReviewError("");
-                        }}
-                        className="w-full rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm outline-none transition focus:border-[#B88A52]"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="mb-3 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
-                        YOUR RATING
-                      </label>
-
-                      <div className="flex gap-2">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <button
-                            key={star}
-                            type="button"
-                            aria-label={`${star} star${
-                              star > 1 ? "s" : ""
-                            }`}
-                            onClick={() => {
-                              setReviewRating(star);
-                              setReviewError("");
-                            }}
-                            className={`text-3xl leading-none transition ${
-                              star <= reviewRating
-                                ? "text-[#20263D]"
-                                : "text-[#20263D]/15"
-                            } hover:scale-110`}
-                          >
-                            ★
-                          </button>
-                        ))}
-                      </div>
-
-                      <p className="mt-2 text-[10px] text-[#20263D]/35">
-                        {reviewRating} out of 5 stars
-                      </p>
-                    </div>
-
-                    <div>
-                      <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
-                        YOUR REVIEW
-                      </label>
-
-                      <textarea
-                        required
-                        rows={5}
-                        maxLength={1000}
-                        placeholder="Tell us about your experience..."
-                        value={reviewComment}
-                        onChange={(e) => {
-                          setReviewComment(e.target.value);
-                          setReviewError("");
-                        }}
-                        className="w-full resize-none rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm leading-6 outline-none transition focus:border-[#B88A52]"
-                      />
-                    </div>
-
-                    {reviewError && (
-                      <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-                        {reviewError}
-                      </p>
-                    )}
-
-                    <button
-                      type="submit"
-                      disabled={reviewLoading}
-                      className="rounded-full bg-[#20263D] px-7 py-5 text-[10px] font-bold tracking-[0.2em] text-white transition hover:bg-[#343D5B] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {reviewLoading
-                        ? "SUBMITTING..."
-                        : "SUBMIT REVIEW →"}
-                    </button>
-
-                  </div>
-                </form>
-              ) : (
-                <motion.div
-                  initial={{
-                    opacity: 0,
-                    scale: 0.97,
-                  }}
-                  animate={{
-                    opacity: 1,
-                    scale: 1,
-                  }}
-                  className="flex min-h-[400px] flex-col items-center justify-center rounded-[1.5rem] bg-white p-8 text-center"
-                >
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#E8D2AD] text-2xl">
-                    ✓
-                  </div>
-
-                  <h3 className="mt-6 text-3xl font-medium tracking-[-0.05em]">
-                    THANK YOU!
-                  </h3>
-
-                  <p className="mt-4 max-w-md text-sm leading-6 text-[#20263D]/50">
-                    Your review has been submitted successfully and is waiting
-                    for approval.
-                  </p>
-
-                  <p className="mt-3 text-xs text-[#20263D]/35">
-                    Once approved, it will appear publicly on the website.
-                  </p>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setReviewSubmitted(false);
-                      setReviewError("");
-                    }}
-                    className="mt-7 rounded-full border border-[#20263D]/15 px-6 py-3 text-[10px] font-bold tracking-[0.15em] transition hover:bg-[#20263D] hover:text-white"
-                  >
-                    WRITE ANOTHER REVIEW
-                  </button>
-                </motion.div>
-              )}
-
-            </div>
+              </> : <motion.div initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} className="flex min-h-[500px] flex-col items-center justify-center text-center"><div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#DDF5B7] text-3xl text-[#35551B]">✓</div><h3 className="mt-7 text-4xl font-black tracking-[-.06em]">REQUEST RECEIVED.</h3><p className="mt-4 max-w-md text-sm leading-7 text-[#7D8399]">Thank you. Your appointment request has been received. Our team will contact you shortly to confirm your appointment.</p><div className="mt-6 w-full max-w-sm rounded-2xl bg-[#F5F7FF] p-5 text-left text-xs text-[#62677D]"><p><strong>Service:</strong> {services.find((service) => service.id === selectedServiceId)?.name}</p><p className="mt-2"><strong>Date:</strong> {selectedDate}</p><p className="mt-2"><strong>Time:</strong> {selectedTime ? formatTime(selectedTime) : ""}</p></div><button type="button" onClick={() => { setSubmitted(false); setSelectedDate(""); setSelectedTime(""); setPatientName(""); setPatientPhone(""); setPatientEmail(""); setBookingError(""); setAvailabilityError(""); setBookedTimes([]); }} className="mt-8 rounded-xl border border-[#DCE1F2] px-6 py-3 text-xs font-extrabold text-[#294CFF] transition hover:bg-[#294CFF] hover:text-white">BOOK ANOTHER VISIT</button></motion.div>}
+            </form>
           </Reveal>
-
         </div>
       </section>
 
-      {/* FAQ */}
-      <section
-        id="faq"
-        className="bg-[#EEE6D9] py-24 md:py-36"
-      >
-        <div className="mx-auto max-w-[1200px] px-5 md:px-10">
-          <Reveal>
-            <div className="mb-14 text-center">
-              <p className="mb-5 text-[10px] font-bold tracking-[0.25em] text-[#20263D]/40">
-                NEED TO KNOW
-              </p>
-
-              <h2 className="text-[14vw] font-medium leading-[0.8] tracking-[-0.08em] md:text-[8vw]">
-                QUESTIONS
-                <span className="text-[#B88A52]">
-                  ?
-                </span>
-              </h2>
+      {/* REVIEWS */}
+      <section id="reviews" className="px-4 py-20 md:px-8 md:py-32">
+        <div className="mx-auto max-w-[1380px]">
+          <Reveal><div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end"><div><p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#294CFF]">Real words, real experiences</p><h2 className="text-[13vw] font-black leading-[.85] tracking-[-.09em] sm:text-[9vw] lg:text-[6.5rem]">PATIENT<br /><span className="text-[#294CFF]">STORIES.</span></h2></div><div className="rounded-2xl bg-[#DDF5B7] px-6 py-5"><div className="text-3xl tracking-widest text-[#294CFF]">★★★★★</div><p className="mt-2 text-[9px] font-extrabold uppercase tracking-[.15em] text-[#536B3B]">Your experience matters</p></div></div></Reveal>
+          <Reveal delay={0.05}>
+            {reviewsLoading ? <div className="rounded-3xl bg-[#F0F2FB] p-10 text-center text-sm text-[#858A9D]">Loading patient reviews...</div> : reviews.length > 0 ? <div className="mb-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">{reviews.map((review, index) => <motion.article key={review.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .15 }} transition={{ duration: .55, delay: index * .04 }} className="flex min-h-[250px] flex-col rounded-[1.7rem] border border-[#E5E8F5] bg-white p-6 shadow-[0_12px_35px_rgba(35,55,140,.04)]"><div className="flex items-start justify-between gap-3"><div><div className="font-black">{review.patient_name}</div>{review.created_at && <div className="mt-1 text-[10px] text-[#A0A4B3]">{formatReviewDate(review.created_at)}</div>}</div><div className="text-sm tracking-tight text-[#294CFF]">{[1,2,3,4,5].map((star) => <span key={star} className={star <= review.rating ? "opacity-100" : "opacity-20"}>★</span>)}</div></div><div className="my-5 h-px bg-[#EDF0FA]" /><p className="flex-1 text-sm leading-7 text-[#62677D]">“{review.comment}”</p><div className="mt-6 flex items-center gap-2 text-[9px] font-extrabold uppercase tracking-[.13em] text-[#9A9FB0]"><span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#DDF5B7] text-[#35551B]">✓</span> Verified experience</div></motion.article>)}</div> : <div className="mb-12 rounded-3xl border border-[#E5E8F5] bg-[#F0F2FB] p-12 text-center"><div className="text-3xl text-[#294CFF]">★★★★★</div><p className="mt-4 text-sm text-[#858A9D]">No approved reviews yet.</p><p className="mt-2 text-xs text-[#A0A4B3]">Be the first patient to share your experience.</p></div>}
+          </Reveal>
+          <Reveal delay={0.1}>
+            <div className="grid gap-8 rounded-[2rem] bg-[#E9EDFF] p-5 md:grid-cols-[.8fr_1.2fr] md:p-9">
+              <div className="flex flex-col justify-center p-3 md:p-5"><p className="text-[10px] font-extrabold uppercase tracking-[.18em] text-[#294CFF]">Share your experience</p><h3 className="mt-4 text-4xl font-black tracking-[-.07em] md:text-5xl">Your feedback<br />makes us better.</h3><p className="mt-5 max-w-sm text-sm leading-7 text-[#737A93]">Tell us about your experience with Dr. Britney. Your review will be checked by our team before it appears publicly.</p><div className="mt-8 rounded-2xl bg-white/70 p-5 text-xs leading-6 text-[#7D8399]"><strong className="text-[#171A2B]">What happens next?</strong><br />1. Submit your review.<br />2. Our team checks it.<br />3. Approved reviews appear here.</div></div>
+              {!reviewSubmitted ? <form onSubmit={handleReviewSubmit} className="rounded-[1.5rem] bg-white p-6 md:p-8"><div className="grid gap-5"><div><label className="mb-2 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Your name</label><input required type="text" maxLength={80} placeholder="Your name" value={reviewName} onChange={(e) => { setReviewName(e.target.value); setReviewError(""); }} className="w-full rounded-xl border border-[#E3E6F1] bg-[#F7F8FC] px-4 py-4 text-sm outline-none focus:border-[#294CFF]" /></div><div><label className="mb-3 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Your rating</label><div className="flex gap-2">{[1,2,3,4,5].map((star) => <button key={star} type="button" aria-label={`${star} star${star > 1 ? "s" : ""}`} onClick={() => { setReviewRating(star); setReviewError(""); }} className={`text-3xl transition hover:scale-110 ${star <= reviewRating ? "text-[#294CFF]" : "text-[#D9DDEA]"}`}>★</button>)}</div><p className="mt-2 text-[10px] text-[#A0A4B3]">{reviewRating} out of 5 stars</p></div><div><label className="mb-2 block text-[10px] font-extrabold uppercase tracking-[.12em] text-[#858A9D]">Your review</label><textarea required rows={5} maxLength={1000} placeholder="Tell us about your experience..." value={reviewComment} onChange={(e) => { setReviewComment(e.target.value); setReviewError(""); }} className="w-full resize-none rounded-xl border border-[#E3E6F1] bg-[#F7F8FC] px-4 py-4 text-sm leading-6 outline-none focus:border-[#294CFF]" /></div>{reviewError && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{reviewError}</p>}<button type="submit" disabled={reviewLoading} className="rounded-xl bg-[#294CFF] px-7 py-4 text-xs font-extrabold text-white transition hover:bg-[#1838E8] disabled:opacity-50">{reviewLoading ? "SUBMITTING..." : "SUBMIT REVIEW ↗"}</button></div></form> : <motion.div initial={{ opacity: 0, scale: .97 }} animate={{ opacity: 1, scale: 1 }} className="flex min-h-[350px] flex-col items-center justify-center rounded-[1.5rem] bg-white p-8 text-center"><div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#DDF5B7] text-2xl text-[#35551B]">✓</div><h3 className="mt-6 text-3xl font-black">THANK YOU!</h3><p className="mt-4 max-w-md text-sm leading-7 text-[#858A9D]">Your review has been submitted successfully and is waiting for approval.</p><p className="mt-3 text-xs text-[#A0A4B3]">Once approved, it will appear publicly on the website.</p><button type="button" onClick={() => { setReviewSubmitted(false); setReviewError(""); }} className="mt-7 rounded-xl border border-[#DCE1F2] px-6 py-3 text-xs font-extrabold text-[#294CFF] hover:bg-[#294CFF] hover:text-white">WRITE ANOTHER REVIEW</button></motion.div>}
             </div>
           </Reveal>
+        </div>
+      </section>
+            {/* FAQ */}
+      <section id="faq" className="bg-[#F0F2FB] px-4 py-20 md:px-8 md:py-32">
+        <div className="mx-auto grid max-w-[1380px] gap-10 lg:grid-cols-[.8fr_1.2fr]">
+          <Reveal>
+            <p className="mb-5 text-[10px] font-extrabold uppercase tracking-[.2em] text-[#294CFF]">
+              A few helpful answers
+            </p>
 
-          <div className="border-t border-[#20263D]/15">
+            <h2 className="text-[14vw] font-black leading-[.83] tracking-[-.09em] sm:text-[10vw] lg:text-[6.5rem]">
+              GOOD TO
+              <br />
+              <span className="text-[#294CFF]">KNOW.</span>
+            </h2>
+
+            <p className="mt-7 max-w-sm text-sm leading-7 text-[#7D8399]">
+              Have another question? Contact our clinic and our team will be
+              happy to help.
+            </p>
+          </Reveal>
+
+          <div className="rounded-[2rem] bg-white px-6 md:px-9">
             {faqs.map((faq, index) => {
               const isOpen = openFaq === index;
 
               return (
-                <Reveal
-                  key={faq.question}
-                  delay={index * 0.05}
-                >
-                  <div className="border-b border-[#20263D]/15">
+                <Reveal key={faq.question} delay={index * 0.04}>
+                  <div className="border-b border-[#E9ECF5] last:border-0">
                     <button
                       type="button"
                       onClick={() =>
-                        setOpenFaq(
-                          isOpen ? null : index
-                        )
+                        setOpenFaq(isOpen ? null : index)
                       }
-                      className="flex w-full items-center justify-between gap-5 py-7 text-left"
+                      className="flex w-full items-center justify-between gap-5 py-6 text-left"
                     >
-                      <span className="text-sm font-semibold tracking-[-0.01em] md:text-lg">
+                      <span className="text-sm font-extrabold md:text-base">
                         {faq.question}
                       </span>
 
                       <motion.span
-                        animate={{
-                          rotate: isOpen ? 45 : 0,
-                        }}
-                        className="text-2xl font-light"
+                        animate={{ rotate: isOpen ? 45 : 0 }}
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E9EDFF] text-xl font-medium text-[#294CFF]"
                       >
                         +
                       </motion.span>
@@ -2095,7 +1101,7 @@ export default function HomePage() {
                       }}
                       className="overflow-hidden"
                     >
-                      <p className="max-w-2xl pb-7 text-sm leading-6 text-[#20263D]/50">
+                      <p className="max-w-2xl pb-6 text-sm leading-7 text-[#7D8399]">
                         {faq.answer}
                       </p>
                     </motion.div>
@@ -2108,36 +1114,36 @@ export default function HomePage() {
       </section>
 
       {/* FINAL CTA */}
-      <section className="relative overflow-hidden bg-[#20263D] py-28 text-white md:py-40">
-        <div className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#E8D2AD]/15 blur-[130px]" />
+      <section className="relative isolate overflow-hidden bg-[#294CFF] px-4 py-20 text-white md:px-8 md:py-32">
+        <div className="absolute -right-24 -top-40 h-[500px] w-[500px] rounded-full border-[80px] border-white/10" />
 
-        <div className="relative mx-auto max-w-[1450px] px-5 md:px-10">
+        <div className="absolute -bottom-48 -left-20 h-[450px] w-[450px] rounded-full bg-[#B6E56A] blur-[110px]" />
+
+        <div className="relative mx-auto flex max-w-[1380px] flex-col justify-between gap-10 lg:flex-row lg:items-end">
           <Reveal>
-            <p className="mb-7 text-[10px] font-bold tracking-[0.25em] text-white/35">
-              YOUR NEXT SMILE STARTS HERE
+            <p className="mb-5 text-[10px] font-extrabold uppercase tracking-[.2em] text-white/60">
+              Your smile journey starts with one step
             </p>
 
-            <h2 className="max-w-6xl text-[15vw] font-medium leading-[0.78] tracking-[-0.085em] md:text-[9vw]">
+            <h2 className="text-[15vw] font-black leading-[.82] tracking-[-.09em] sm:text-[10vw] lg:text-[7rem]">
               READY TO
               <br />
-              LOVE YOUR
-              <br />
-              <span className="text-[#E5C895]">
-                SMILE?
-              </span>
+              FEEL GOOD?
             </h2>
+          </Reveal>
 
-            <div className="mt-12 flex flex-wrap gap-3">
+          <Reveal delay={0.1}>
+            <div className="flex flex-wrap gap-3">
               <button
                 onClick={scrollToBooking}
-                className="rounded-full bg-[#E5C895] px-8 py-5 text-[10px] font-bold tracking-[0.2em] text-[#20263D] transition hover:bg-white"
+                className="rounded-xl bg-[#B6E56A] px-7 py-5 text-xs font-extrabold text-[#1E3510] transition hover:-translate-y-1 hover:bg-white"
               >
-                BOOK AN APPOINTMENT
+                BOOK AN APPOINTMENT ↗
               </button>
 
               <a
                 href="tel:+201206965591"
-                className="rounded-full border border-white/20 px-8 py-5 text-[10px] font-bold tracking-[0.2em] transition hover:bg-white hover:text-[#20263D]"
+                className="rounded-xl border border-white/35 px-7 py-5 text-xs font-extrabold text-white transition hover:bg-white hover:text-[#294CFF]"
               >
                 CALL THE CLINIC
               </a>
@@ -2147,44 +1153,51 @@ export default function HomePage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-[#151A2B] text-white">
-        <div className="mx-auto max-w-[1450px] px-5 py-12 md:px-10">
-          <div className="grid gap-10 md:grid-cols-3">
-
+      <footer className="bg-[#111426] px-4 py-12 text-white md:px-8">
+        <div className="mx-auto max-w-[1380px]">
+          <div className="grid gap-10 md:grid-cols-[1.2fr_.8fr_.8fr]">
             <div>
-              <div className="text-xl font-semibold tracking-[-0.05em]">
-                DR<span className="text-[#E5C895]">.</span>{" "}
-                BRITNEY
-              </div>
+              <a
+                href="#home"
+                className="inline-flex items-center gap-2.5"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#294CFF] font-black">
+                  B
+                </span>
 
-              <p className="mt-3 max-w-xs text-xs leading-5 text-white/35">
+                <span className="text-lg font-black tracking-[-.05em]">
+                  DR. BRITNEY<span className="text-[#B6E56A]">.</span>
+                </span>
+              </a>
+
+              <p className="mt-4 max-w-xs text-xs leading-6 text-white/40">
                 Modern dentistry. Personal care. Beautiful, healthy smiles.
               </p>
             </div>
 
             <div>
-              <p className="mb-4 text-[9px] font-bold tracking-[0.2em] text-white/30">
-                CONTACT
+              <p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.17em] text-[#B6E56A]">
+                Contact
               </p>
 
               <a
                 href="tel:+201206965591"
-                className="block text-sm text-white/65 hover:text-white"
+                className="block text-sm text-white/65 transition hover:text-white"
               >
                 +20 12 0696 5591
               </a>
 
               <a
                 href="mailto:DrBritney@gmail.com"
-                className="mt-2 block text-sm text-white/65 hover:text-white"
+                className="mt-3 block text-sm text-white/65 transition hover:text-white"
               >
                 DrBritney@gmail.com
               </a>
             </div>
 
             <div>
-              <p className="mb-4 text-[9px] font-bold tracking-[0.2em] text-white/30">
-                CLINIC
+              <p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.17em] text-[#B6E56A]">
+                Clinic location
               </p>
 
               <p className="text-sm leading-6 text-white/55">
@@ -2193,21 +1206,17 @@ export default function HomePage() {
                 BaniSuef, Egypt
               </p>
             </div>
-
           </div>
 
-          <div className="mt-12 flex flex-col justify-between gap-4 border-t border-white/10 pt-7 text-[9px] tracking-[0.15em] text-white/25 md:flex-row">
-            <span>
-              © 2026 DR. BRITNEY DENTAL CLINIC
-            </span>
+          <div className="mt-12 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 text-[9px] font-bold uppercase tracking-[.14em] text-white/30 sm:flex-row">
+            <span>© 2026 DR. BRITNEY DENTAL CLINIC</span>
 
-            <span>
-              DESIGNED FOR BETTER SMILES.
-            </span>
+            <a href="#home" className="transition hover:text-white">
+              Back to top ↑
+            </a>
           </div>
         </div>
       </footer>
-
     </main>
   );
 }
