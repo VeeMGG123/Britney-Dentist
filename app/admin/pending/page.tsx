@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   CalendarClock,
@@ -30,22 +29,71 @@ type Appointment = {
   appointment_time: string;
   status: string;
   service_id: number | null;
-  services: { name: string }[] | null;
+  service_name: string;
 };
 
 export default function PendingAppointmentsPage() {
   const router = useRouter();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<number | null>(null);
 
-  useEffect(() => {
-    checkAdmin();
-  }, []);
+  const loadAppointments = useCallback(async () => {
+    setLoading(true);
 
-  async function checkAdmin() {
+    try {
+      // Fetch appointments and services separately, then match by service_id.
+      const { data: appointmentsData, error: appointmentsError } =
+        await supabase
+          .from("appointments")
+          .select(`
+            id,
+            patient_name,
+            phone,
+            email,
+            appointment_date,
+            appointment_time,
+            status,
+            service_id
+          `)
+          .eq("status", "pending")
+          .order("appointment_date", { ascending: true })
+          .order("appointment_time", { ascending: true });
+
+      if (appointmentsError) throw appointmentsError;
+
+      const { data: servicesData, error: servicesError } = await supabase
+        .from("services")
+        .select("id, name");
+
+      if (servicesError) throw servicesError;
+
+      const servicesMap = new Map<number, string>(
+        (servicesData ?? []).map((service) => [service.id, service.name])
+      );
+
+      const formattedAppointments: Appointment[] = (
+        appointmentsData ?? []
+      ).map((appointment) => ({
+        ...appointment,
+        service_name:
+          appointment.service_id !== null
+            ? servicesMap.get(appointment.service_id) ?? "Unknown service"
+            : "Unknown service",
+      }));
+
+      setAppointments(formattedAppointments);
+    } catch (error) {
+      console.error("Error loading pending appointments:", error);
+      setAppointments([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [supabase]);
+
+  const checkAdmin = useCallback(async () => {
     const {
       data: { user },
     } = await supabase.auth.getUser();
@@ -67,39 +115,11 @@ export default function PendingAppointmentsPage() {
     }
 
     await loadAppointments();
-  }
+  }, [supabase, router, loadAppointments]);
 
-  async function loadAppointments() {
-    setLoading(true);
-
-    const { data, error } = await supabase
-      .from("appointments")
-      .select(`
-        id,
-        patient_name,
-        phone,
-        email,
-        appointment_date,
-        appointment_time,
-        status,
-        service_id,
-        services (
-          name
-        )
-      `)
-      .eq("status", "pending")
-      .order("appointment_date", { ascending: true })
-      .order("appointment_time", { ascending: true });
-
-    if (error) {
-      console.error("Error loading appointments:", error);
-      setAppointments([]);
-    } else {
-      setAppointments((data || []) as unknown as Appointment[]);
-    }
-
-    setLoading(false);
-  }
+  useEffect(() => {
+    checkAdmin();
+  }, [checkAdmin]);
 
   async function updateStatus(
     appointment: Appointment,
@@ -120,7 +140,7 @@ export default function PendingAppointmentsPage() {
     }
 
     try {
-      await fetch("/api/send-appointment-email", {
+      const response = await fetch("/api/send-appointment-email", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -128,14 +148,16 @@ export default function PendingAppointmentsPage() {
         body: JSON.stringify({
           email: appointment.email,
           patientName: appointment.patient_name,
-          serviceName:
-            appointment.services?.[0]?.name ||
-            "Dental Appointment",
+          serviceName: appointment.service_name,
           appointmentDate: appointment.appointment_date,
           appointmentTime: appointment.appointment_time,
           status: newStatus,
         }),
       });
+
+      if (!response.ok) {
+        console.error("Email notification request failed.");
+      }
     } catch (emailError) {
       console.error("Email notification failed:", emailError);
     }
@@ -157,8 +179,7 @@ export default function PendingAppointmentsPage() {
     <div className="min-h-screen bg-[#0b1220] text-white">
       <AdminSidebar />
 
-      <main className="ml-64 min-h-screen p-6 sm:p-8 lg:p-10">
-
+      <main className="min-h-screen p-6 sm:p-8 lg:ml-64 lg:p-10">
         {/* Header */}
         <div className="mb-8 flex flex-col justify-between gap-5 border-b border-slate-700/70 pb-8 xl:flex-row xl:items-center">
           <div>
@@ -202,7 +223,7 @@ export default function PendingAppointmentsPage() {
             </div>
 
             <p className="mt-4 text-3xl font-extrabold">
-              {appointments.length}
+              {loading ? "—" : appointments.length}
             </p>
 
             <p className="mt-2 text-xs text-slate-500">
@@ -221,7 +242,7 @@ export default function PendingAppointmentsPage() {
             </div>
 
             <p className="mt-4 text-3xl font-extrabold">
-              {appointments.length}
+              {loading ? "—" : appointments.length}
             </p>
 
             <p className="mt-2 text-xs text-slate-500">
@@ -239,9 +260,7 @@ export default function PendingAppointmentsPage() {
               </div>
             </div>
 
-            <p className="mt-4 text-xl font-bold text-emerald-400">
-              Active
-            </p>
+            <p className="mt-4 text-xl font-bold text-emerald-400">Active</p>
 
             <p className="mt-2 text-xs text-slate-500">
               Appointment management is available
@@ -251,12 +270,9 @@ export default function PendingAppointmentsPage() {
 
         {/* Appointments Section */}
         <div className="overflow-hidden rounded-2xl border border-slate-700/70 bg-[#121e30] shadow-xl shadow-black/10">
-
           <div className="flex flex-col justify-between gap-3 border-b border-slate-700/70 px-6 py-5 sm:flex-row sm:items-center">
             <div>
-              <h2 className="text-lg font-bold">
-                Booking Requests
-              </h2>
+              <h2 className="text-lg font-bold">Booking Requests</h2>
               <p className="mt-1 text-xs text-slate-500">
                 Review patient information and appointment details.
               </p>
@@ -268,7 +284,6 @@ export default function PendingAppointmentsPage() {
             </span>
           </div>
 
-          {/* Loading */}
           {loading ? (
             <div className="flex min-h-[320px] flex-col items-center justify-center">
               <RefreshCw size={30} className="animate-spin text-cyan-400" />
@@ -276,18 +291,13 @@ export default function PendingAppointmentsPage() {
                 Loading appointments...
               </p>
             </div>
-
           ) : appointments.length === 0 ? (
-
-            /* Empty State */
             <div className="flex min-h-[350px] flex-col items-center justify-center px-6 text-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
                 <CheckCircle2 size={30} />
               </div>
 
-              <h3 className="mt-5 text-xl font-bold">
-                All Caught Up!
-              </h3>
+              <h3 className="mt-5 text-xl font-bold">All Caught Up!</h3>
 
               <p className="mt-2 max-w-sm text-sm leading-6 text-slate-400">
                 There are no pending appointment requests right now.
@@ -302,13 +312,9 @@ export default function PendingAppointmentsPage() {
                 Check Again
               </button>
             </div>
-
           ) : (
-
-            /* Appointments Table */
             <div className="overflow-x-auto">
               <table className="w-full min-w-[1050px]">
-
                 <thead>
                   <tr className="border-b border-slate-700/70 bg-[#172438]/70">
                     {[
@@ -336,7 +342,6 @@ export default function PendingAppointmentsPage() {
                       key={appointment.id}
                       className="border-b border-slate-700/40 transition last:border-0 hover:bg-[#19283d]/60"
                     >
-                      {/* Patient */}
                       <td className="px-6 py-5">
                         <div className="flex items-center gap-3">
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400">
@@ -354,7 +359,6 @@ export default function PendingAppointmentsPage() {
                         </div>
                       </td>
 
-                      {/* Phone */}
                       <td className="px-6 py-5">
                         <div className="flex items-center gap-2 text-sm text-slate-300">
                           <Phone size={14} className="text-slate-500" />
@@ -362,16 +366,13 @@ export default function PendingAppointmentsPage() {
                         </div>
                       </td>
 
-                      {/* Service */}
                       <td className="px-6 py-5">
                         <div className="flex items-center gap-2 text-sm text-slate-300">
                           <Stethoscope size={15} className="text-cyan-400" />
-                          {appointment.services?.[0]?.name ||
-                            "Dental Appointment"}
+                          {appointment.service_name}
                         </div>
                       </td>
 
-                      {/* Date */}
                       <td className="px-6 py-5">
                         <div className="flex items-center gap-2 text-sm text-slate-300">
                           <CalendarDays size={15} className="text-slate-500" />
@@ -379,7 +380,6 @@ export default function PendingAppointmentsPage() {
                         </div>
                       </td>
 
-                      {/* Time */}
                       <td className="px-6 py-5">
                         <div className="flex items-center gap-2 text-sm font-medium text-slate-300">
                           <Clock3 size={15} className="text-slate-500" />
@@ -387,7 +387,6 @@ export default function PendingAppointmentsPage() {
                         </div>
                       </td>
 
-                      {/* Status */}
                       <td className="px-6 py-5">
                         <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-400">
                           <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
@@ -395,10 +394,8 @@ export default function PendingAppointmentsPage() {
                         </span>
                       </td>
 
-                      {/* Actions */}
                       <td className="px-6 py-5">
                         <div className="flex items-center gap-2">
-
                           <button
                             disabled={updating === appointment.id}
                             onClick={() =>
@@ -424,24 +421,21 @@ export default function PendingAppointmentsPage() {
                             <XCircle size={14} />
                             Reject
                           </button>
-
                         </div>
                       </td>
                     </tr>
                   ))}
                 </tbody>
-
               </table>
             </div>
           )}
         </div>
 
-        {/* Footer Note */}
         <div className="mt-5 flex items-start gap-2 text-xs leading-5 text-slate-500">
           <AlertCircle size={15} className="mt-0.5 shrink-0 text-cyan-500" />
-          Approving or rejecting a request will update its status and attempt to send an email notification.
+          Approving or rejecting a request will update its status and attempt to
+          send an email notification.
         </div>
-
       </main>
     </div>
   );
