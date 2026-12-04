@@ -97,12 +97,12 @@ function Counter({
 }) {
   return (
     <Reveal>
-      <div className="border-l border-[#173c3b]/20 pl-5">
-        <div className="text-5xl font-medium tracking-[-0.06em] text-[#123d3b] md:text-6xl">
+      <div className="border-l border-[#20263D]/20 pl-5">
+        <div className="text-5xl font-medium tracking-[-0.06em] text-[#20263D] md:text-6xl">
           {number}
         </div>
 
-        <div className="mt-2 text-[10px] font-semibold tracking-[0.2em] text-[#123d3b]/50">
+        <div className="mt-2 text-[10px] font-semibold tracking-[0.2em] text-[#20263D]/50">
           {label}
         </div>
       </div>
@@ -458,8 +458,7 @@ export default function HomePage() {
       mounted = false;
     };
   }, []);
-
-  /*
+    /*
     LOAD BOOKED TIMES
   */
   useEffect(() => {
@@ -871,44 +870,43 @@ export default function HomePage() {
   };
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#f7f7f3] text-[#123d3b]">
+    <main className="min-h-screen overflow-x-hidden bg-[#FAF7F1] text-[#20263D]">
 
       {/* NAVIGATION */}
       <header className="fixed left-0 right-0 top-0 z-50">
-        <div className="mx-auto mt-3 flex max-w-[1450px] items-center justify-between rounded-full border border-white/30 bg-[#f7f7f3]/75 px-5 py-3 shadow-lg shadow-black/5 backdrop-blur-xl md:px-7">
+        <div className="mx-auto mt-3 flex max-w-[1450px] items-center justify-between rounded-full border border-white/30 bg-[#FAF7F1]/85 px-5 py-3 shadow-xl shadow-[#20263D]/10 backdrop-blur-2xl md:px-7">
           <a
             href="#home"
             className="text-sm font-semibold tracking-[-0.04em] md:text-base"
           >
-            DR<span className="text-[#71a9a4]">.</span>{" "}
+            DR<span className="text-[#B88A52]">.</span>{" "}
             BRITNEY
           </a>
 
-          <nav className="hidden items-center gap-7 text-[10px] font-semibold tracking-[0.16em] text-[#123d3b]/60 lg:flex">
+          <nav className="hidden items-center gap-7 text-[10px] font-semibold tracking-[0.16em] text-[#20263D]/60 lg:flex">
             <a
               href="#services"
-              className="transition hover:text-[#123d3b]"
+              className="transition hover:text-[#20263D]"
             >
               SERVICES
             </a>
 
             <a
               href="#doctor"
-              className="transition hover:text-[#123d3b]"
+              className="transition hover:text-[#20263D]"
             >
               DOCTOR
             </a>
-
-            <a
+                        <a
               href="#reviews"
-              className="transition hover:text-[#123d3b]"
+              className="transition hover:text-[#20263D]"
             >
               REVIEWS
             </a>
 
             <a
               href="#faq"
-              className="transition hover:text-[#123d3b]"
+              className="transition hover:text-[#20263D]"
             >
               FAQ
             </a>
@@ -916,7 +914,7 @@ export default function HomePage() {
 
           <button
             onClick={scrollToBooking}
-            className="rounded-full bg-[#123d3b] px-5 py-3 text-[10px] font-semibold tracking-[0.16em] text-white transition hover:bg-[#1b514d]"
+            className="rounded-full bg-[#20263D] px-5 py-3 text-[10px] font-semibold tracking-[0.16em] text-white transition hover:bg-[#343D5B]"
           >
             BOOK APPOINTMENT
           </button>
@@ -927,7 +925,7 @@ export default function HomePage() {
       <section
         ref={heroRef}
         id="home"
-        className="relative flex min-h-screen items-end overflow-hidden bg-[#123d3b]"
+        className="relative flex min-h-screen items-end overflow-hidden bg-[#20263D]"
       >
         <motion.div
           style={{
@@ -942,19 +940,19 @@ export default function HomePage() {
             className="h-full w-full object-cover object-center opacity-75"
           />
 
-          <div className="absolute inset-0 bg-[#0d302e]/35" />
+          <div className="absolute inset-0 bg-[#171C30]/35" />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#071d1c] via-[#123d3b]/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0C1020] via-[#20263D]/10 to-transparent" />
         </motion.div>
 
-        <div className="absolute -right-32 top-24 h-96 w-96 rounded-full bg-[#9ad8d0]/20 blur-[120px]" />
+        <div className="absolute -right-32 top-24 h-96 w-96 rounded-full bg-[#D7B77E]/20 blur-[120px]" />
 
         <motion.div
           style={{ opacity: heroOpacity }}
           className="relative z-10 mx-auto w-full max-w-[1450px] px-5 pb-12 pt-40 md:px-10 md:pb-16"
         >
           <div className="mb-7 flex items-center gap-3 text-[10px] font-semibold tracking-[0.25em] text-white/60">
-            <span className="h-px w-10 bg-[#a7ded8]" />
+            <span className="h-px w-10 bg-[#E5C895]" />
             ADVANCED DENTAL CARE
           </div>
 
@@ -975,7 +973,7 @@ export default function HomePage() {
                 duration: 0.9,
                 delay: 0.12,
               }}
-              className="block text-[#a8ddd7]"
+              className="block text-[#E5C895]"
             >
               SMILE.
             </motion.span>
@@ -990,7 +988,7 @@ export default function HomePage() {
               className="block"
             >
               PERFECTED
-              <span className="text-[#a8ddd7]">.</span>
+              <span className="text-[#E5C895]">.</span>
             </motion.span>
           </h1>
 
@@ -1003,14 +1001,14 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-3">
               <button
                 onClick={scrollToBooking}
-                className="rounded-full bg-[#a8ddd7] px-7 py-4 text-[10px] font-bold tracking-[0.18em] text-[#123d3b] transition hover:bg-white"
+                className="rounded-full bg-[#E5C895] px-7 py-4 text-[10px] font-bold tracking-[0.18em] text-[#20263D] transition hover:bg-white"
               >
                 BOOK YOUR VISIT
               </button>
 
               <a
                 href="#services"
-                className="rounded-full border border-white/30 px-7 py-4 text-[10px] font-bold tracking-[0.18em] text-white transition hover:bg-white hover:text-[#123d3b]"
+                className="rounded-full border border-white/30 px-7 py-4 text-[10px] font-bold tracking-[0.18em] text-white transition hover:bg-white hover:text-[#20263D]"
               >
                 EXPLORE SERVICES
               </a>
@@ -1024,11 +1022,11 @@ export default function HomePage() {
       </section>
 
       {/* INTRO */}
-      <section className="bg-[#f7f7f3] py-24 md:py-36">
+      <section className="bg-[#FAF7F1] py-24 md:py-36">
         <div className="mx-auto max-w-[1450px] px-5 md:px-10">
           <div className="grid gap-14 md:grid-cols-2 md:items-end">
             <Reveal>
-              <p className="mb-6 text-[10px] font-bold tracking-[0.25em] text-[#123d3b]/40">
+              <p className="mb-6 text-[10px] font-bold tracking-[0.25em] text-[#20263D]/40">
                 DENTISTRY, REIMAGINED
               </p>
 
@@ -1037,7 +1035,7 @@ export default function HomePage() {
                 <br />
                 LOOKS
                 <br />
-                <span className="text-[#75aaa5]">
+                <span className="text-[#B88A52]">
                   GOOD.
                 </span>
               </h2>
@@ -1045,18 +1043,18 @@ export default function HomePage() {
 
             <Reveal delay={0.15}>
               <div className="max-w-lg md:pb-3">
-                <p className="text-xl leading-7 text-[#123d3b]/70 md:text-2xl">
+                <p className="text-xl leading-7 text-[#20263D]/70 md:text-2xl">
                   Dentistry should feel calm, precise and human.
                 </p>
 
-                <p className="mt-7 text-sm leading-6 text-[#123d3b]/45">
+                <p className="mt-7 text-sm leading-6 text-[#20263D]/45">
                   From routine care to complete smile transformations, every
                   treatment is planned with attention to detail and your
                   individual needs.
                 </p>
 
                 <div className="mt-8 flex items-center gap-3 text-[10px] font-bold tracking-[0.2em]">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#123d3b] text-white">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#20263D] text-white">
                     +
                   </span>
                   PATIENT-FIRST CARE
@@ -1070,13 +1068,13 @@ export default function HomePage() {
       {/* SERVICES */}
       <section
         id="services"
-        className="bg-[#e8efeb] py-24 md:py-36"
+        className="bg-[#EEE6D9] py-24 md:py-36"
       >
         <div className="mx-auto max-w-[1450px] px-5 md:px-10">
           <Reveal>
             <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
               <div>
-                <p className="mb-5 text-[10px] font-bold tracking-[0.25em] text-[#123d3b]/40">
+                <p className="mb-5 text-[10px] font-bold tracking-[0.25em] text-[#20263D]/40">
                   WHAT WE OFFER
                 </p>
 
@@ -1084,20 +1082,20 @@ export default function HomePage() {
                   OUR
                   <br />
                   SERVICES
-                  <span className="text-[#75aaa5]">.</span>
+                  <span className="text-[#B88A52]">.</span>
                 </h2>
               </div>
 
-              <p className="max-w-sm text-sm leading-6 text-[#123d3b]/50">
+              <p className="max-w-sm text-sm leading-6 text-[#20263D]/50">
                 Modern treatments, advanced technology and a calm environment
                 designed around you.
               </p>
             </div>
           </Reveal>
 
-          <div className="border-t border-[#123d3b]/15">
+          <div className="border-t border-[#20263D]/15">
             {services.length === 0 ? (
-              <div className="py-12 text-sm text-[#123d3b]/50">
+              <div className="py-12 text-sm text-[#20263D]/50">
                 Loading services...
               </div>
             ) : (
@@ -1108,13 +1106,13 @@ export default function HomePage() {
                 >
                   <motion.div
                     whileHover={{ x: 8 }}
-                    className="group grid gap-6 border-b border-[#123d3b]/15 py-9 md:grid-cols-[90px_90px_1fr_40px] md:items-center md:py-12"
+                    className="group grid gap-6 border-b border-[#20263D]/15 py-9 md:grid-cols-[90px_90px_1fr_40px] md:items-center md:py-12"
                   >
-                    <span className="text-[10px] font-bold tracking-[0.2em] text-[#75aaa5]">
+                    <span className="text-[10px] font-bold tracking-[0.2em] text-[#B88A52]">
                       {String(index + 1).padStart(2, "0")}
                     </span>
 
-                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#123d3b]/15 text-xl transition group-hover:border-[#123d3b] group-hover:bg-[#123d3b] group-hover:text-white">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#20263D]/15 text-xl transition group-hover:border-[#20263D] group-hover:bg-[#20263D] group-hover:text-white">
                       {index === 0
                         ? "✦"
                         : index === 1
@@ -1131,19 +1129,19 @@ export default function HomePage() {
                         {service.name}
                       </h3>
 
-                      <p className="mt-3 max-w-xl text-sm leading-6 text-[#123d3b]/45">
+                      <p className="mt-3 max-w-xl text-sm leading-6 text-[#20263D]/45">
                         {service.description ||
                           "Professional dental care designed around your individual needs."}
                       </p>
 
                       {service.duration ? (
-                        <p className="mt-2 text-[9px] font-semibold tracking-[0.15em] text-[#123d3b]/35">
+                        <p className="mt-2 text-[9px] font-semibold tracking-[0.15em] text-[#20263D]/35">
                           {service.duration} MINUTES
                         </p>
                       ) : null}
                     </div>
 
-                    <span className="text-2xl text-[#123d3b]/30 transition group-hover:text-[#123d3b]">
+                    <span className="text-2xl text-[#20263D]/30 transition group-hover:text-[#20263D]">
                       ↗
                     </span>
                   </motion.div>
@@ -1157,7 +1155,7 @@ export default function HomePage() {
       {/* DOCTOR */}
       <section
         id="doctor"
-        className="bg-[#123d3b] text-white"
+        className="bg-[#20263D] text-white"
       >
         <div className="mx-auto grid max-w-[1450px] gap-14 px-5 py-24 md:grid-cols-2 md:px-10 md:py-36">
           <Reveal>
@@ -1168,7 +1166,7 @@ export default function HomePage() {
                 className="aspect-[4/5] w-full object-cover"
               />
 
-              <div className="absolute bottom-5 left-5 rounded-full bg-white/90 px-5 py-3 text-[9px] font-bold tracking-[0.18em] text-[#123d3b] backdrop-blur">
+              <div className="absolute bottom-5 left-5 rounded-full bg-white/90 px-5 py-3 text-[9px] font-bold tracking-[0.18em] text-[#20263D] backdrop-blur">
                 DR. BRITNEY
               </div>
             </div>
@@ -1185,7 +1183,7 @@ export default function HomePage() {
                 <br />
                 WITH
                 <br />
-                <span className="text-[#a8ddd7]">
+                <span className="text-[#E5C895]">
                   PURPOSE.
                 </span>
               </h2>
@@ -1222,13 +1220,12 @@ export default function HomePage() {
           </Reveal>
         </div>
       </section>
-
-      {/* BEFORE / AFTER */}
-      <section className="bg-[#f7f7f3] py-24 md:py-36">
+            {/* BEFORE / AFTER */}
+      <section className="bg-[#FAF7F1] py-24 md:py-36">
         <div className="mx-auto max-w-[1450px] px-5 md:px-10">
           <Reveal>
             <div className="mb-16">
-              <p className="mb-5 text-[10px] font-bold tracking-[0.25em] text-[#123d3b]/40">
+              <p className="mb-5 text-[10px] font-bold tracking-[0.25em] text-[#20263D]/40">
                 TRANSFORMATIONS
               </p>
 
@@ -1237,7 +1234,7 @@ export default function HomePage() {
                 <br />
                 NATURAL.
                 <br />
-                <span className="text-[#75aaa5]">
+                <span className="text-[#B88A52]">
                   YOU.
                 </span>
               </h2>
@@ -1265,7 +1262,7 @@ export default function HomePage() {
                   className="aspect-[4/3] w-full object-cover"
                 />
 
-                <div className="absolute bottom-5 left-5 rounded-full bg-[#123d3b] px-4 py-3 text-[9px] font-bold tracking-[0.18em] text-white">
+                <div className="absolute bottom-5 left-5 rounded-full bg-[#20263D] px-4 py-3 text-[9px] font-bold tracking-[0.18em] text-white">
                   AFTER
                 </div>
               </div>
@@ -1275,7 +1272,7 @@ export default function HomePage() {
       </section>
 
       {/* STATS */}
-      <section className="bg-[#a8d8d2] py-20 md:py-28">
+      <section className="bg-[#E8D2AD] py-20 md:py-28">
         <div
           ref={statsRef}
           className="mx-auto grid max-w-[1450px] gap-10 px-5 md:grid-cols-4 md:px-10"
@@ -1306,7 +1303,7 @@ export default function HomePage() {
       <section
         ref={bookingRef}
         id="booking"
-        className="bg-[#123d3b] py-24 text-white md:py-36"
+        className="bg-[#20263D] py-24 text-white md:py-36"
       >
         <div className="mx-auto max-w-[1450px] px-5 md:px-10">
           <div className="grid gap-16 lg:grid-cols-[.85fr_1.15fr]">
@@ -1322,7 +1319,7 @@ export default function HomePage() {
                   <br />
                   YOUR
                   <br />
-                  <span className="text-[#a8ddd7]">
+                  <span className="text-[#E5C895]">
                     VISIT.
                   </span>
                 </h2>
@@ -1357,7 +1354,7 @@ export default function HomePage() {
                           </span>
 
                           {day.is_open ? (
-                            <span className="text-[#a8ddd7]">
+                            <span className="text-[#E5C895]">
                               {formatTime(day.start_time)}{" "}
                               –{" "}
                               {formatTime(day.end_time)}
@@ -1378,12 +1375,12 @@ export default function HomePage() {
             <Reveal delay={0.15}>
               <form
                 onSubmit={handleBooking}
-                className="rounded-[2rem] bg-white p-6 text-[#123d3b] md:p-10"
+                className="rounded-[2rem] border border-[#B88A52]/20 bg-white p-6 text-[#20263D] shadow-2xl shadow-[#20263D]/10 md:p-10"
               >
                 {!submitted ? (
                   <>
                     <div className="mb-8">
-                      <p className="text-[9px] font-bold tracking-[0.2em] text-[#123d3b]/40">
+                      <p className="text-[9px] font-bold tracking-[0.2em] text-[#20263D]/40">
                         APPOINTMENT REQUEST
                       </p>
 
@@ -1396,7 +1393,7 @@ export default function HomePage() {
 
                       {/* FULL NAME - FIXED */}
                       <div>
-                        <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#123d3b]/45">
+                        <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
                           FULL NAME
                         </label>
 
@@ -1410,7 +1407,7 @@ export default function HomePage() {
                             setPatientName(e.target.value);
                             setBookingError("");
                           }}
-                          className="w-full rounded-xl border border-[#123d3b]/10 bg-[#f7f7f3] px-4 py-4 text-sm outline-none transition focus:border-[#75aaa5]"
+                          className="w-full rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm outline-none transition focus:border-[#B88A52]"
                         />
                       </div>
 
@@ -1418,7 +1415,7 @@ export default function HomePage() {
                       <div className="grid gap-5 md:grid-cols-2">
 
                         <div>
-                          <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#123d3b]/45">
+                          <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
                             PHONE
                           </label>
 
@@ -1432,12 +1429,12 @@ export default function HomePage() {
                               setPatientPhone(e.target.value);
                               setBookingError("");
                             }}
-                            className="w-full rounded-xl border border-[#123d3b]/10 bg-[#f7f7f3] px-4 py-4 text-sm outline-none transition focus:border-[#75aaa5]"
+                            className="w-full rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm outline-none transition focus:border-[#B88A52]"
                           />
                         </div>
 
                         <div>
-                          <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#123d3b]/45">
+                          <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
                             EMAIL
                           </label>
 
@@ -1450,7 +1447,7 @@ export default function HomePage() {
                               setPatientEmail(e.target.value);
                               setBookingError("");
                             }}
-                            className="w-full rounded-xl border border-[#123d3b]/10 bg-[#f7f7f3] px-4 py-4 text-sm outline-none transition focus:border-[#75aaa5]"
+                            className="w-full rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm outline-none transition focus:border-[#B88A52]"
                           />
                         </div>
 
@@ -1458,12 +1455,12 @@ export default function HomePage() {
 
                       {/* SERVICE */}
                       <div>
-                        <label className="mb-3 block text-[9px] font-bold tracking-[0.18em] text-[#123d3b]/45">
+                        <label className="mb-3 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
                           SELECT SERVICE
                         </label>
 
                         {services.length === 0 ? (
-                          <div className="rounded-xl bg-[#f7f7f3] px-4 py-4 text-sm text-[#123d3b]/40">
+                          <div className="rounded-xl bg-[#FAF7F1] px-4 py-4 text-sm text-[#20263D]/40">
                             Loading services...
                           </div>
                         ) : (
@@ -1478,8 +1475,8 @@ export default function HomePage() {
                                 }}
                                 className={`rounded-xl border px-3 py-3 text-left text-xs transition ${
                                   selectedServiceId === service.id
-                                    ? "border-[#123d3b] bg-[#123d3b] text-white"
-                                    : "border-[#123d3b]/10 bg-[#f7f7f3] hover:border-[#123d3b]/30"
+                                    ? "border-[#20263D] bg-[#20263D] text-white"
+                                    : "border-[#20263D]/10 bg-[#FAF7F1] hover:border-[#20263D]/30"
                                 }`}
                               >
                                 {service.name}
@@ -1494,7 +1491,7 @@ export default function HomePage() {
 
                         {/* DATE */}
                         <div>
-                          <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#123d3b]/45">
+                          <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
                             PREFERRED DATE
                           </label>
 
@@ -1509,7 +1506,7 @@ export default function HomePage() {
                               setBookingError("");
                               setAvailabilityError("");
                             }}
-                            className="w-full rounded-xl border border-[#123d3b]/10 bg-[#f7f7f3] px-4 py-4 text-sm outline-none focus:border-[#75aaa5]"
+                            className="w-full rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm outline-none focus:border-[#B88A52]"
                           />
 
                           {selectedDate &&
@@ -1523,7 +1520,7 @@ export default function HomePage() {
 
                         {/* TIME */}
                         <div>
-                          <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#123d3b]/45">
+                          <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
                             AVAILABLE TIME
                           </label>
 
@@ -1541,7 +1538,7 @@ export default function HomePage() {
                               setSelectedTime(e.target.value);
                               setBookingError("");
                             }}
-                            className="w-full rounded-xl border border-[#123d3b]/10 bg-[#f7f7f3] px-4 py-4 text-sm outline-none focus:border-[#75aaa5] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="w-full rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm outline-none focus:border-[#B88A52] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <option value="">
                               {workingHoursLoading
@@ -1586,7 +1583,7 @@ export default function HomePage() {
                         !loadingTimes &&
                         !availabilityError &&
                         availableTimesForDate.length > 0 && (
-                          <div className="rounded-xl bg-[#e8efeb] px-4 py-3 text-xs text-[#123d3b]/60">
+                          <div className="rounded-xl bg-[#EEE6D9] px-4 py-3 text-xs text-[#20263D]/60">
                             {availableTimesForDate.length} appointment{" "}
                             {availableTimesForDate.length === 1
                               ? "time"
@@ -1623,7 +1620,7 @@ export default function HomePage() {
                           !selectedDateIsWorkingDay ||
                           loadingTimes
                         }
-                        className="mt-3 rounded-full bg-[#123d3b] px-7 py-5 text-[10px] font-bold tracking-[0.2em] text-white transition hover:bg-[#1b514d] disabled:cursor-not-allowed disabled:opacity-60"
+                        className="mt-3 rounded-full bg-[#20263D] px-7 py-5 text-[10px] font-bold tracking-[0.2em] text-white transition hover:bg-[#343D5B] disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {bookingLoading
                           ? "SENDING REQUEST..."
@@ -1644,7 +1641,7 @@ export default function HomePage() {
                     }}
                     className="flex min-h-[500px] flex-col items-center justify-center text-center"
                   >
-                    <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#a8d8d2] text-3xl">
+                    <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#E8D2AD] text-3xl">
                       ✓
                     </div>
 
@@ -1652,13 +1649,13 @@ export default function HomePage() {
                       REQUEST RECEIVED.
                     </h3>
 
-                    <p className="mt-5 max-w-md text-sm leading-6 text-[#123d3b]/50">
+                    <p className="mt-5 max-w-md text-sm leading-6 text-[#20263D]/50">
                       Thank you. Your appointment request has been received.
                       Our team will contact you shortly to confirm your
                       appointment.
                     </p>
 
-                    <div className="mt-6 rounded-xl bg-[#f7f7f3] px-5 py-4 text-left text-xs text-[#123d3b]/60">
+                    <div className="mt-6 rounded-xl bg-[#FAF7F1] px-5 py-4 text-left text-xs text-[#20263D]/60">
                       <p>
                         <strong>Service:</strong>{" "}
                         {
@@ -1695,7 +1692,7 @@ export default function HomePage() {
                         setAvailabilityError("");
                         setBookedTimes([]);
                       }}
-                      className="mt-8 rounded-full border border-[#123d3b]/15 px-6 py-3 text-[10px] font-bold tracking-[0.15em] transition hover:bg-[#123d3b] hover:text-white"
+                      className="mt-8 rounded-full border border-[#20263D]/15 px-6 py-3 text-[10px] font-bold tracking-[0.15em] transition hover:bg-[#20263D] hover:text-white"
                     >
                       BOOK ANOTHER VISIT
                     </button>
@@ -1707,25 +1704,24 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* REVIEWS */}
+            {/* REVIEWS */}
       <section
         id="reviews"
-        className="bg-[#f7f7f3] py-24 md:py-36"
+        className="bg-[#FAF7F1] py-24 md:py-36"
       >
         <div className="mx-auto max-w-[1450px] px-5 md:px-10">
 
           <Reveal>
             <div className="mb-16 flex flex-col justify-between gap-8 md:flex-row md:items-end">
               <div>
-                <p className="mb-5 text-[10px] font-bold tracking-[0.25em] text-[#123d3b]/40">
+                <p className="mb-5 text-[10px] font-bold tracking-[0.25em] text-[#20263D]/40">
                   PATIENT STORIES
                 </p>
 
                 <h2 className="text-[13vw] font-medium leading-[0.8] tracking-[-0.08em] md:text-[8vw]">
                   YOUR
                   <br />
-                  <span className="text-[#75aaa5]">
+                  <span className="text-[#B88A52]">
                     VOICE.
                   </span>
                 </h2>
@@ -1736,7 +1732,7 @@ export default function HomePage() {
                   ★★★★★
                 </div>
 
-                <p className="mt-2 text-[9px] font-bold tracking-[0.18em] text-[#123d3b]/40">
+                <p className="mt-2 text-[9px] font-bold tracking-[0.18em] text-[#20263D]/40">
                   YOUR EXPERIENCE MATTERS
                 </p>
               </div>
@@ -1746,7 +1742,7 @@ export default function HomePage() {
           {/* APPROVED REVIEWS */}
           <Reveal delay={0.05}>
             {reviewsLoading ? (
-              <div className="mb-10 rounded-[2rem] bg-[#e8efeb] px-6 py-10 text-center text-sm text-[#123d3b]/45">
+              <div className="mb-10 rounded-[2rem] bg-[#EEE6D9] px-6 py-10 text-center text-sm text-[#20263D]/45">
                 Loading patient reviews...
               </div>
             ) : reviews.length > 0 ? (
@@ -1770,7 +1766,7 @@ export default function HomePage() {
                       duration: 0.6,
                       delay: index * 0.05,
                     }}
-                    className="flex min-h-[260px] flex-col rounded-[1.5rem] bg-[#e8efeb] p-6 md:p-7"
+                    className="flex min-h-[260px] flex-col rounded-[1.5rem] border border-[#B88A52]/15 bg-[#EEE6D9] p-6 shadow-lg shadow-[#20263D]/5 md:p-7"
                   >
                     <div className="flex items-center justify-between gap-4">
                       <div>
@@ -1779,13 +1775,13 @@ export default function HomePage() {
                         </div>
 
                         {review.created_at ? (
-                          <div className="mt-1 text-[9px] font-semibold tracking-[0.12em] text-[#123d3b]/35">
+                          <div className="mt-1 text-[9px] font-semibold tracking-[0.12em] text-[#20263D]/35">
                             {formatReviewDate(review.created_at)}
                           </div>
                         ) : null}
                       </div>
 
-                      <div className="flex shrink-0 gap-0.5 text-sm text-[#123d3b]">
+                      <div className="flex shrink-0 gap-0.5 text-sm text-[#20263D]">
                         {[1, 2, 3, 4, 5].map((star) => (
                           <span
                             key={star}
@@ -1801,14 +1797,14 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    <div className="mt-7 h-px w-full bg-[#123d3b]/10" />
+                    <div className="mt-7 h-px w-full bg-[#20263D]/10" />
 
-                    <p className="mt-6 flex-1 text-sm leading-6 text-[#123d3b]/65">
+                    <p className="mt-6 flex-1 text-sm leading-6 text-[#20263D]/65">
                       &ldquo;{review.comment}&rdquo;
                     </p>
 
-                    <div className="mt-6 flex items-center gap-2 text-[9px] font-bold tracking-[0.16em] text-[#123d3b]/30">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#123d3b] text-white">
+                    <div className="mt-6 flex items-center gap-2 text-[9px] font-bold tracking-[0.16em] text-[#20263D]/30">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#20263D] text-white">
                         ✓
                       </span>
 
@@ -1818,16 +1814,16 @@ export default function HomePage() {
                 ))}
               </div>
             ) : (
-              <div className="mb-10 rounded-[2rem] border border-[#123d3b]/10 bg-[#e8efeb] px-6 py-12 text-center">
+              <div className="mb-10 rounded-[2rem] border border-[#20263D]/10 bg-[#EEE6D9] px-6 py-12 text-center">
                 <div className="text-3xl">
                   ★★★★★
                 </div>
 
-                <p className="mt-4 text-sm text-[#123d3b]/45">
+                <p className="mt-4 text-sm text-[#20263D]/45">
                   No approved reviews yet.
                 </p>
 
-                <p className="mt-2 text-xs text-[#123d3b]/30">
+                <p className="mt-2 text-xs text-[#20263D]/30">
                   Be the first patient to share your experience.
                 </p>
               </div>
@@ -1836,10 +1832,10 @@ export default function HomePage() {
 
           {/* WRITE A REVIEW */}
           <Reveal delay={0.1}>
-            <div className="grid gap-10 rounded-[2rem] bg-[#e8efeb] p-6 md:grid-cols-[0.75fr_1.25fr] md:p-10">
+            <div className="grid gap-10 rounded-[2rem] border border-[#B88A52]/20 bg-[#EEE6D9] p-6 shadow-xl shadow-[#20263D]/5 md:grid-cols-[0.75fr_1.25fr] md:p-10">
 
               <div className="flex flex-col justify-center">
-                <p className="text-[9px] font-bold tracking-[0.2em] text-[#123d3b]/40">
+                <p className="text-[9px] font-bold tracking-[0.2em] text-[#20263D]/40">
                   SHARE YOUR EXPERIENCE
                 </p>
 
@@ -1847,20 +1843,20 @@ export default function HomePage() {
                   Write a review.
                 </h3>
 
-                <p className="mt-5 max-w-md text-sm leading-6 text-[#123d3b]/50">
+                <p className="mt-5 max-w-md text-sm leading-6 text-[#20263D]/50">
                   Tell us about your experience with Dr. Britney. Your review
                   will be checked by our team before it appears publicly.
                 </p>
 
-                <div className="mt-8 rounded-2xl border border-[#123d3b]/10 bg-white/60 p-5">
-                  <p className="text-[9px] font-bold tracking-[0.18em] text-[#123d3b]/40">
+                <div className="mt-8 rounded-2xl border border-[#20263D]/10 bg-white/60 p-5">
+                  <p className="text-[9px] font-bold tracking-[0.18em] text-[#20263D]/40">
                     HOW IT WORKS
                   </p>
 
-                  <div className="mt-4 space-y-3 text-xs leading-5 text-[#123d3b]/55">
+                  <div className="mt-4 space-y-3 text-xs leading-5 text-[#20263D]/55">
 
                     <div className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#123d3b] text-[10px] text-white">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#20263D] text-[10px] text-white">
                         1
                       </span>
 
@@ -1870,7 +1866,7 @@ export default function HomePage() {
                     </div>
 
                     <div className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#123d3b] text-[10px] text-white">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#20263D] text-[10px] text-white">
                         2
                       </span>
 
@@ -1880,7 +1876,7 @@ export default function HomePage() {
                     </div>
 
                     <div className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#123d3b] text-[10px] text-white">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#20263D] text-[10px] text-white">
                         3
                       </span>
 
@@ -1901,7 +1897,7 @@ export default function HomePage() {
                   <div className="grid gap-5">
 
                     <div>
-                      <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#123d3b]/45">
+                      <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
                         YOUR NAME
                       </label>
 
@@ -1915,12 +1911,12 @@ export default function HomePage() {
                           setReviewName(e.target.value);
                           setReviewError("");
                         }}
-                        className="w-full rounded-xl border border-[#123d3b]/10 bg-[#f7f7f3] px-4 py-4 text-sm outline-none transition focus:border-[#75aaa5]"
+                        className="w-full rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm outline-none transition focus:border-[#B88A52]"
                       />
                     </div>
 
                     <div>
-                      <label className="mb-3 block text-[9px] font-bold tracking-[0.18em] text-[#123d3b]/45">
+                      <label className="mb-3 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
                         YOUR RATING
                       </label>
 
@@ -1938,8 +1934,8 @@ export default function HomePage() {
                             }}
                             className={`text-3xl leading-none transition ${
                               star <= reviewRating
-                                ? "text-[#123d3b]"
-                                : "text-[#123d3b]/15"
+                                ? "text-[#20263D]"
+                                : "text-[#20263D]/15"
                             } hover:scale-110`}
                           >
                             ★
@@ -1947,13 +1943,13 @@ export default function HomePage() {
                         ))}
                       </div>
 
-                      <p className="mt-2 text-[10px] text-[#123d3b]/35">
+                      <p className="mt-2 text-[10px] text-[#20263D]/35">
                         {reviewRating} out of 5 stars
                       </p>
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#123d3b]/45">
+                      <label className="mb-2 block text-[9px] font-bold tracking-[0.18em] text-[#20263D]/45">
                         YOUR REVIEW
                       </label>
 
@@ -1967,7 +1963,7 @@ export default function HomePage() {
                           setReviewComment(e.target.value);
                           setReviewError("");
                         }}
-                        className="w-full resize-none rounded-xl border border-[#123d3b]/10 bg-[#f7f7f3] px-4 py-4 text-sm leading-6 outline-none transition focus:border-[#75aaa5]"
+                        className="w-full resize-none rounded-xl border border-[#20263D]/10 bg-[#FAF7F1] px-4 py-4 text-sm leading-6 outline-none transition focus:border-[#B88A52]"
                       />
                     </div>
 
@@ -1980,7 +1976,7 @@ export default function HomePage() {
                     <button
                       type="submit"
                       disabled={reviewLoading}
-                      className="rounded-full bg-[#123d3b] px-7 py-5 text-[10px] font-bold tracking-[0.2em] text-white transition hover:bg-[#1b514d] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="rounded-full bg-[#20263D] px-7 py-5 text-[10px] font-bold tracking-[0.2em] text-white transition hover:bg-[#343D5B] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {reviewLoading
                         ? "SUBMITTING..."
@@ -2001,7 +1997,7 @@ export default function HomePage() {
                   }}
                   className="flex min-h-[400px] flex-col items-center justify-center rounded-[1.5rem] bg-white p-8 text-center"
                 >
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#a8d8d2] text-2xl">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#E8D2AD] text-2xl">
                     ✓
                   </div>
 
@@ -2009,12 +2005,12 @@ export default function HomePage() {
                     THANK YOU!
                   </h3>
 
-                  <p className="mt-4 max-w-md text-sm leading-6 text-[#123d3b]/50">
+                  <p className="mt-4 max-w-md text-sm leading-6 text-[#20263D]/50">
                     Your review has been submitted successfully and is waiting
                     for approval.
                   </p>
 
-                  <p className="mt-3 text-xs text-[#123d3b]/35">
+                  <p className="mt-3 text-xs text-[#20263D]/35">
                     Once approved, it will appear publicly on the website.
                   </p>
 
@@ -2024,7 +2020,7 @@ export default function HomePage() {
                       setReviewSubmitted(false);
                       setReviewError("");
                     }}
-                    className="mt-7 rounded-full border border-[#123d3b]/15 px-6 py-3 text-[10px] font-bold tracking-[0.15em] transition hover:bg-[#123d3b] hover:text-white"
+                    className="mt-7 rounded-full border border-[#20263D]/15 px-6 py-3 text-[10px] font-bold tracking-[0.15em] transition hover:bg-[#20263D] hover:text-white"
                   >
                     WRITE ANOTHER REVIEW
                   </button>
@@ -2040,25 +2036,25 @@ export default function HomePage() {
       {/* FAQ */}
       <section
         id="faq"
-        className="bg-[#e8efeb] py-24 md:py-36"
+        className="bg-[#EEE6D9] py-24 md:py-36"
       >
         <div className="mx-auto max-w-[1200px] px-5 md:px-10">
           <Reveal>
             <div className="mb-14 text-center">
-              <p className="mb-5 text-[10px] font-bold tracking-[0.25em] text-[#123d3b]/40">
+              <p className="mb-5 text-[10px] font-bold tracking-[0.25em] text-[#20263D]/40">
                 NEED TO KNOW
               </p>
 
               <h2 className="text-[14vw] font-medium leading-[0.8] tracking-[-0.08em] md:text-[8vw]">
                 QUESTIONS
-                <span className="text-[#75aaa5]">
+                <span className="text-[#B88A52]">
                   ?
                 </span>
               </h2>
             </div>
           </Reveal>
 
-          <div className="border-t border-[#123d3b]/15">
+          <div className="border-t border-[#20263D]/15">
             {faqs.map((faq, index) => {
               const isOpen = openFaq === index;
 
@@ -2067,7 +2063,7 @@ export default function HomePage() {
                   key={faq.question}
                   delay={index * 0.05}
                 >
-                  <div className="border-b border-[#123d3b]/15">
+                  <div className="border-b border-[#20263D]/15">
                     <button
                       type="button"
                       onClick={() =>
@@ -2099,7 +2095,7 @@ export default function HomePage() {
                       }}
                       className="overflow-hidden"
                     >
-                      <p className="max-w-2xl pb-7 text-sm leading-6 text-[#123d3b]/50">
+                      <p className="max-w-2xl pb-7 text-sm leading-6 text-[#20263D]/50">
                         {faq.answer}
                       </p>
                     </motion.div>
@@ -2112,8 +2108,8 @@ export default function HomePage() {
       </section>
 
       {/* FINAL CTA */}
-      <section className="relative overflow-hidden bg-[#123d3b] py-28 text-white md:py-40">
-        <div className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#a8d8d2]/15 blur-[130px]" />
+      <section className="relative overflow-hidden bg-[#20263D] py-28 text-white md:py-40">
+        <div className="absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#E8D2AD]/15 blur-[130px]" />
 
         <div className="relative mx-auto max-w-[1450px] px-5 md:px-10">
           <Reveal>
@@ -2126,7 +2122,7 @@ export default function HomePage() {
               <br />
               LOVE YOUR
               <br />
-              <span className="text-[#a8ddd7]">
+              <span className="text-[#E5C895]">
                 SMILE?
               </span>
             </h2>
@@ -2134,14 +2130,14 @@ export default function HomePage() {
             <div className="mt-12 flex flex-wrap gap-3">
               <button
                 onClick={scrollToBooking}
-                className="rounded-full bg-[#a8ddd7] px-8 py-5 text-[10px] font-bold tracking-[0.2em] text-[#123d3b] transition hover:bg-white"
+                className="rounded-full bg-[#E5C895] px-8 py-5 text-[10px] font-bold tracking-[0.2em] text-[#20263D] transition hover:bg-white"
               >
                 BOOK AN APPOINTMENT
               </button>
 
               <a
                 href="tel:+201206965591"
-                className="rounded-full border border-white/20 px-8 py-5 text-[10px] font-bold tracking-[0.2em] transition hover:bg-white hover:text-[#123d3b]"
+                className="rounded-full border border-white/20 px-8 py-5 text-[10px] font-bold tracking-[0.2em] transition hover:bg-white hover:text-[#20263D]"
               >
                 CALL THE CLINIC
               </a>
@@ -2151,13 +2147,13 @@ export default function HomePage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-[#0b2928] text-white">
+      <footer className="bg-[#151A2B] text-white">
         <div className="mx-auto max-w-[1450px] px-5 py-12 md:px-10">
           <div className="grid gap-10 md:grid-cols-3">
 
             <div>
               <div className="text-xl font-semibold tracking-[-0.05em]">
-                DR<span className="text-[#a8ddd7]">.</span>{" "}
+                DR<span className="text-[#E5C895]">.</span>{" "}
                 BRITNEY
               </div>
 
