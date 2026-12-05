@@ -1184,7 +1184,11 @@ export default function HomePage() {
 
 
       {/* HERO */}
+      <section
+        id="home"
+        ref={heroRef}
          className="relative isolate overflow-hidden px-4 pb-12 pt-28 md:px-8 md:pb-20 md:pt-32"
+        >
         <div className="pointer-events-none absolute -right-40 top-10 h-[550px] w-[550px] rounded-full bg-[#C9D2FF] blur-[2px]" />
         <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-[#DDF5B7] blur-[2px]" />
         <div className="relative mx-auto grid max-w-[1380px] items-center gap-10 lg:grid-cols-[1.03fr_.97fr] lg:gap-8">
