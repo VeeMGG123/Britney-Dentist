@@ -16,6 +16,7 @@ import {
   Stethoscope,
   ChevronRight,
   ClipboardList,
+  Tag,
 } from "lucide-react";
 
 export default function AdminSidebar() {
@@ -138,6 +139,13 @@ export default function AdminSidebar() {
       icon: ClipboardList,
       count: null,
       color: "text-indigo-400",
+    },
+    {
+      name: "Offers",
+      path: "/admin/offers",
+      icon: Tag,
+      count: null,
+      color: "text-orange-400",
     },
     {
       name: "Reviews",
