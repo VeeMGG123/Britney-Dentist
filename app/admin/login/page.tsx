@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -47,11 +46,15 @@ export default function AdminLoginPage() {
         });
 
       if (loginError) {
-        throw new Error("Invalid email or password.");
+        throw new Error(
+          loginError.message === "Invalid login credentials"
+            ? "Invalid email or password."
+            : loginError.message
+        );
       }
 
       if (!data.user) {
-        throw new Error("Login failed.");
+        throw new Error("Login failed. Please try again.");
       }
 
       const { data: admin, error: adminError } = await supabase
@@ -60,18 +63,23 @@ export default function AdminLoginPage() {
         .eq("user_id", data.user.id)
         .maybeSingle();
 
-      if (adminError || !admin) {
+      if (adminError) {
+        await supabase.auth.signOut();
+        throw new Error("Could not verify administrator access. Please try again.");
+      }
+
+      if (!admin) {
         await supabase.auth.signOut();
         throw new Error("You are not authorized as an admin.");
       }
 
-      router.replace("/admin");
-      router.refresh();
+      // A normal email/password login already created the Supabase session.
+      // Navigate directly to the dashboard; do not send it through the OAuth callback.
+      window.location.href = "/admin";
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Something went wrong."
       );
-    } finally {
       setLoading(false);
     }
   };
@@ -83,7 +91,9 @@ export default function AdminLoginPage() {
     setError("");
     setSuccess("");
 
-    if (!email.trim()) {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!normalizedEmail) {
       setError("Please enter your admin email first.");
       return;
     }
@@ -93,23 +103,20 @@ export default function AdminLoginPage() {
     try {
       const supabase = createClient();
 
-      const { error } = await supabase.auth.resetPasswordForEmail(
-        email.trim().toLowerCase(),
-        {
-          redirectTo: `${window.location.origin}/admin/reset-password`,
-        }
-      );
+      // Supabase sends the recovery token using the Reset Password email template.
+      const { error: resetError } =
+        await supabase.auth.resetPasswordForEmail(normalizedEmail);
 
-      if (error) throw error;
+      if (resetError) throw resetError;
 
-      setSuccess(
-        "If this email belongs to an account, a password reset link has been sent. Please check your inbox."
+      router.push(
+        `/admin/reset-password?email=${encodeURIComponent(normalizedEmail)}`
       );
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Could not send the reset email."
+          : "Could not send the reset code."
       );
     } finally {
       setLoading(false);
@@ -118,13 +125,11 @@ export default function AdminLoginPage() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0b1220] px-4 py-10 text-white">
-
       {/* Background Effects */}
       <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-cyan-500/10 blur-[120px]" />
       <div className="pointer-events-none absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-blue-600/10 blur-[120px]" />
 
       <div className="relative z-10 w-full max-w-[460px]">
-
         {/* Brand */}
         <div className="mb-8 text-center">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 shadow-lg shadow-cyan-500/20">
@@ -142,7 +147,6 @@ export default function AdminLoginPage() {
 
         {/* Login Card */}
         <div className="overflow-hidden rounded-3xl border border-slate-700/70 bg-[#121e30]/95 shadow-2xl shadow-black/30 backdrop-blur-xl">
-
           {/* Card Header */}
           <div className="border-b border-slate-700/60 bg-[#17253a]/70 px-7 py-7 sm:px-9">
             <div className="mb-4 flex items-center gap-2">
@@ -166,16 +170,14 @@ export default function AdminLoginPage() {
             <p className="mt-2 text-sm leading-6 text-slate-400">
               {mode === "login"
                 ? "Sign in to access your clinic administration dashboard."
-                : "Enter your admin email to receive a password reset link."}
+                : "Enter your admin email to receive a password reset code."}
             </p>
           </div>
 
           {/* Forms */}
           <div className="px-7 py-8 sm:px-9">
-
             {mode === "login" ? (
               <form onSubmit={handleLogin} className="space-y-5">
-
                 {/* Email */}
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-slate-300">
@@ -202,11 +204,9 @@ export default function AdminLoginPage() {
 
                 {/* Password */}
                 <div>
-                  <div className="mb-2 flex items-center justify-between">
-                    <label className="text-sm font-semibold text-slate-300">
-                      Password
-                    </label>
-                  </div>
+                  <label className="mb-2 block text-sm font-semibold text-slate-300">
+                    Password
+                  </label>
 
                   <div className="relative">
                     <LockKeyhole
@@ -286,13 +286,12 @@ export default function AdminLoginPage() {
               </form>
             ) : (
               <form onSubmit={handleForgotPassword} className="space-y-5">
-
                 <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4">
                   <div className="flex gap-3">
                     <Mail size={20} className="mt-0.5 shrink-0 text-cyan-400" />
                     <p className="text-sm leading-6 text-slate-400">
                       Enter your admin email address. We will send you a
-                      secure link to create a new password.
+                      verification code to create a new password.
                     </p>
                   </div>
                 </div>
@@ -345,12 +344,12 @@ export default function AdminLoginPage() {
                   {loading ? (
                     <>
                       <RefreshCw size={18} className="animate-spin" />
-                      Sending...
+                      Sending Code...
                     </>
                   ) : (
                     <>
                       <Mail size={18} />
-                      Send Reset Link
+                      Send Verification Code
                     </>
                   )}
                 </button>
