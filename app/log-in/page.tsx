@@ -45,9 +45,7 @@ function LoginForm() {
       return;
     }
 
-    router.replace(
-      `/auth/callback?next=${encodeURIComponent(next)}`
-    );
+  window.location.href = next;
   }
 
   async function handleGoogleLogin() {
