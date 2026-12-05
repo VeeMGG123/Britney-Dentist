@@ -15,11 +15,13 @@ import {
   LogOut,
   Stethoscope,
   ChevronRight,
+  ClipboardList,
 } from "lucide-react";
 
 export default function AdminSidebar() {
   const router = useRouter();
   const pathname = usePathname();
+
   const [pending, setPending] = useState(0);
   const [confirmed, setConfirmed] = useState(0);
   const [completed, setCompleted] = useState(0);
@@ -131,6 +133,13 @@ export default function AdminSidebar() {
       color: "text-rose-400",
     },
     {
+      name: "Services",
+      path: "/admin/services",
+      icon: ClipboardList,
+      count: null,
+      color: "text-indigo-400",
+    },
+    {
       name: "Reviews",
       path: "/admin/reviews",
       icon: MessageSquare,
@@ -148,8 +157,6 @@ export default function AdminSidebar() {
 
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col overflow-y-auto border-r border-white/10 bg-[#101827] text-white shadow-2xl">
-
-      {/* Brand */}
       <div className="border-b border-white/10 px-6 py-7">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 shadow-lg shadow-cyan-500/20">
@@ -167,7 +174,6 @@ export default function AdminSidebar() {
         </div>
       </div>
 
-      {/* Admin profile */}
       <div className="mx-4 mt-6 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-400/15 text-cyan-300">
@@ -187,7 +193,6 @@ export default function AdminSidebar() {
         </div>
       </div>
 
-      {/* Navigation */}
       <div className="px-4 pt-8">
         <p className="mb-4 px-3 text-[10px] font-bold uppercase tracking-[2px] text-slate-500">
           Main Menu
@@ -195,7 +200,11 @@ export default function AdminSidebar() {
 
         <nav className="space-y-1.5">
           {navItems.map((item) => {
-            const active = pathname === item.path;
+            const active =
+              pathname === item.path ||
+              (item.path !== "/admin" &&
+                pathname.startsWith(item.path + "/"));
+
             const Icon = item.icon;
 
             return (
@@ -240,7 +249,6 @@ export default function AdminSidebar() {
         </nav>
       </div>
 
-      {/* Bottom section */}
       <div className="mt-auto p-4">
         <div className="mb-4 rounded-xl border border-cyan-400/10 bg-gradient-to-br from-cyan-500/10 to-blue-500/5 p-4">
           <p className="text-xs font-semibold text-cyan-300">
