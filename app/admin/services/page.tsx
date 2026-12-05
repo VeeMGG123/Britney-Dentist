@@ -47,7 +47,7 @@ const emptyForm: FormData = {
 
 export default function ServicesManagementPage() {
   const router = useRouter();
-  const supabase = createClient();
+  const [supabase] = useState(() => createClient());
 
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
