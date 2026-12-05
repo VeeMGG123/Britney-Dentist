@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
-import AdminSidebar from "@/app/admin/components/AdminSidebar";
+import AdminSidebar from "@/app/admin/components/adminsidebar";
 
 type Service = {
   id: number;
