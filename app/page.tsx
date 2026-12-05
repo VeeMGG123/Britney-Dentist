@@ -1143,35 +1143,48 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* ACTIVE OFFERS BANNER */}
+      {/* FLOATING ACTIVE OFFERS */}
       {activeOffers.length > 0 && (
-        <section className="px-4 pt-24 md:px-8">
-          <div className="mx-auto max-w-[1380px] space-y-3">
-            {activeOffers.map((offer) => (
-              <div key={offer.id} className="flex flex-col gap-3 rounded-2xl border border-[#D8E6B9] bg-[#DDF5B7] p-4 text-[#263B16] sm:flex-row sm:items-center sm:justify-between md:px-6">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/75 text-[#294CFF]"><Tag size={18} /></span>
-                  <div>
-                    <p className="text-[9px] font-extrabold uppercase tracking-[.15em] text-[#557A2B]">Limited active offer</p>
-                    <h2 className="mt-1 text-lg font-black">{offer.title}</h2>
-                    <p className="mt-1 text-xs leading-5 text-[#536B3B]">{offer.description}</p>
-                  </div>
-                </div>
-                <div className="shrink-0 rounded-xl bg-white/75 px-4 py-3 text-center">
-                  <span className="text-xl font-black text-[#294CFF]">
-                    {offer.discount_type === "percentage"
-                      ? `${Number(offer.discount_value)}% OFF`
-                      : `${money(offer.discount_value)} OFF`}
-                  </span>
-                </div>
+        <div className="fixed right-3 top-24 z-40 flex w-[calc(100%-24px)] max-w-[360px] flex-col gap-3 md:right-6 md:top-28">
+          {activeOffers.map((offer) => (
+            <motion.div
+              key={offer.id}
+              initial={{ opacity: 0, x: 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5 }}
+              className="relative flex items-center gap-3 rounded-2xl border border-[#D8E6B9] bg-[#DDF5B7] p-4 text-[#263B16] shadow-[0_15px_45px_rgba(24,34,85,0.18)]"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/75 text-[#294CFF]">
+                <Tag size={19} />
+              </span>
+
+              <div className="min-w-0 flex-1">
+                <p className="text-[9px] font-extrabold uppercase tracking-[.15em] text-[#557A2B]">
+                  Limited active offer
+                </p>
+                <h2 className="mt-1 truncate text-sm font-black">
+                  {offer.title}
+                </h2>
+                <p className="mt-1 line-clamp-2 text-[10px] leading-4 text-[#536B3B]">
+                  {offer.description}
+                </p>
               </div>
-            ))}
-          </div>
-        </section>
+
+              <div className="shrink-0 rounded-xl bg-white/75 px-3 py-3 text-center">
+                <span className="text-sm font-black text-[#294CFF]">
+                  {offer.discount_type === "percentage"
+                    ? `${Number(offer.discount_value)}% OFF`
+                    : `${money(offer.discount_value)} OFF`}
+                </span>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       )}
 
+
       {/* HERO */}
-      <section ref={heroRef} id="home" className={`relative isolate overflow-hidden px-4 pb-12 ${activeOffers.length ? "pt-12" : "pt-28"} md:px-8 md:pb-20 md:pt-32`}>
+         className="relative isolate overflow-hidden px-4 pb-12 pt-28 md:px-8 md:pb-20 md:pt-32"
         <div className="pointer-events-none absolute -right-40 top-10 h-[550px] w-[550px] rounded-full bg-[#C9D2FF] blur-[2px]" />
         <div className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-[#DDF5B7] blur-[2px]" />
         <div className="relative mx-auto grid max-w-[1380px] items-center gap-10 lg:grid-cols-[1.03fr_.97fr] lg:gap-8">
