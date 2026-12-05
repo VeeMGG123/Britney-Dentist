@@ -3,27 +3,26 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function ForgotPasswordPage() {
   const supabase = createClient();
+  const router = useRouter();
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
-    setSuccess("");
     setLoading(true);
 
+    const normalizedEmail = email.trim().toLowerCase();
+
     const { error } = await supabase.auth.resetPasswordForEmail(
-      email.trim(),
-      {
-        redirectTo: `${window.location.origin}/auth/callback?next=%2Freset-password`,
-      }
+      normalizedEmail
     );
 
     if (error) {
@@ -32,10 +31,9 @@ export default function ForgotPasswordPage() {
       return;
     }
 
-    setSuccess(
-      "If an account exists with this email, you will receive a password reset link. Please check your inbox."
+    router.push(
+      `/reset-password?email=${encodeURIComponent(normalizedEmail)}`
     );
-    setLoading(false);
   }
 
   return (
@@ -54,7 +52,8 @@ export default function ForgotPasswordPage() {
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-slate-400">
-            Enter your email address and we'll send you a link to reset your password.
+            Enter your email address and we'll send you a verification code
+            to reset your password.
           </p>
         </div>
 
@@ -63,12 +62,14 @@ export default function ForgotPasswordPage() {
             <label className="mb-2 block text-sm text-slate-300">
               Email Address
             </label>
+
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
               required
+              autoComplete="email"
               className="w-full rounded-xl border border-white/10 bg-[#0b1220] px-4 py-3 text-white outline-none focus:border-cyan-400"
             />
           </div>
@@ -79,18 +80,12 @@ export default function ForgotPasswordPage() {
             </p>
           )}
 
-          {success && (
-            <p className="rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-400">
-              {success}
-            </p>
-          )}
-
           <button
             type="submit"
             disabled={loading}
             className="w-full rounded-xl bg-cyan-400 py-3.5 font-bold text-[#0b1220] transition hover:bg-cyan-300 disabled:opacity-60"
           >
-            {loading ? "Sending..." : "SEND RESET LINK"}
+            {loading ? "Sending..." : "SEND VERIFICATION CODE"}
           </button>
         </form>
 
