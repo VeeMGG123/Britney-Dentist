@@ -1651,11 +1651,11 @@ export default function HomePage() {
             <div>
               <p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.17em] text-[#B6E56A]">Contact</p>
               <a href="tel:+201206965591" className="block text-sm text-white/65 transition hover:text-white">+20 12 0696 5591</a>
-              <a href="mailto:DrBritney@gmail.com" className="mt-3 block text-sm text-white/65 transition hover:text-white">DrBritney@gmail.com</a>
+              <a href="mailto:Dr.Britney1@gmail.com" className="mt-3 block text-sm text-white/65 transition hover:text-white">DrBritney@gmail.com</a>
             </div>
             <div>
               <p className="mb-4 text-[10px] font-extrabold uppercase tracking-[.17em] text-[#B6E56A]">Clinic location</p>
-              <p className="text-sm leading-6 text-white/55">Beba<br />BaniSuef, Egypt</p>
+              <p className="text-sm leading-6 text-white/55">Under Maintainance<br />BaniSuef, Egypt</p>
             </div>
           </div>
           <div className="mt-12 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 text-[9px] font-bold uppercase tracking-[.14em] text-white/30 sm:flex-row">
